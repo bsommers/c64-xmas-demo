@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C64 Demo Studio</title>
+<style>
+  :root { --bg: #11111d; --panel: #191929; --line: #2b2b47; --ink: #c9c9f2; --dim: #7c7cab; --hi: #edf171; --cy: #75cec8; --bad: #ff8f8f; --ok: #a9ff9f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+  body { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(420px, 1.15fr); grid-template-rows: auto 1fr; height: 100vh; }
+  header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 14px; margin: 0 10px 0 0; color: var(--hi); letter-spacing: .1em; }
+  button, select, input { font: inherit; color: var(--ink); background: #23233a; border: 1px solid var(--line); border-radius: 4px; padding: 4px 8px; }
+  button { cursor: pointer; } button:hover { border-color: var(--cy); color: #fff; } button.on { background: #2e2c9b; color: #fff; }
+  input[type=text] { width: 13em; } input[type=number] { width: 6em; }
+  a { color: var(--cy); }
+  #left { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+  #src { flex: 1; width: 100%; resize: none; border: 0; border-radius: 0; background: #0c0c16; color: #d6d6ff; padding: 10px; tab-size: 2; white-space: pre; outline: none; min-height: 0; }
+  #status { max-height: 30%; overflow: auto; padding: 6px 10px; border-top: 1px solid var(--line); white-space: pre-wrap; }
+  #status.ok { color: var(--ok); } #status.bad { color: var(--bad); }
+  #right { overflow: auto; padding: 12px; min-height: 0; }
+  #tube { position: relative; width: 100%; max-width: 768px; line-height: 0; border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 2px #000; }
+  canvas { width: 100%; image-rendering: pixelated; display: block; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; max-width: 768px; }
+  #scrub { flex: 1; min-width: 120px; padding: 0; } #time { color: var(--hi); min-width: 9em; }
+  h2 { font-size: 12px; color: var(--dim); letter-spacing: .12em; margin: 16px 0 6px; text-transform: uppercase; }
+  #fx { display: flex; flex-wrap: wrap; gap: 4px; max-width: 768px; } #fx button { padding: 2px 6px; } #fx .g { width: 100%; color: var(--dim); margin-top: 4px; }
+  #fxdoc { max-width: 768px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin-top: 8px; display: none; }
+  #fxdoc table { border-collapse: collapse; width: 100%; margin: 6px 0; } #fxdoc td { padding: 1px 8px 1px 0; vertical-align: top; } #fxdoc td:first-child { color: var(--hi); } #fxdoc td:nth-child(2) { color: var(--cy); white-space: nowrap; }
+  .sw { display: inline-block; width: 1.5em; height: 1.5em; border: 1px solid #000; text-align: center; font-size: 10px; line-height: 1.5em; }
+  @media (max-width: 800px) { body { grid-template-columns: 1fr; grid-template-rows: auto 45vh auto; height: auto; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>★ C64 DEMO STUDIO</h1>
+  <select id="holiday" title="holiday template"></select>
+  <input id="title" type="text" placeholder="title (optional)">
+  <input id="message" type="text" placeholder="scroller message (optional)">
+  <input id="seed" type="number" value="1986" title="seed: same seed = same demo">
+  <button id="gen" title="Deterministic: same inputs always give the same demo">Generate</button>
+  <button id="dice" title="New random seed">🎲</button>
+  <span style="flex:1"></span>
+  <button id="open">Open…</button><button id="save">Download .json</button><button id="fmt">Format</button>
+  <a href="./">player</a> <a href="https://github.com/bsommers/c64-xmas-demo#readme">docs</a>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+</header>
+<div id="left">
+  <textarea id="src" spellcheck="false"></textarea>
+  <div id="status"></div>
+</div>
+<div id="right">
+  <div id="tube"><canvas id="cv"></canvas></div>
+  <div class="row">
+    <button id="play">❚❚</button><button id="snd">♪ sound off</button>
+    <input id="scrub" type="range" min="0" max="1000" value="0"><span id="time"></span>
+  </div>
+  <div class="row" id="scenes"></div>
+  <h2>Effects — click for parameters</h2>
+  <div id="fx"></div>
+  <div id="fxdoc"></div>
+  <h2>Palette &amp; ramps</h2>
+  <div id="pal" class="row"></div>
+  <div id="ramps"></div>
+  <h2>Songs</h2>
+  <div id="songs" style="color:var(--dim)"></div>
+  <h2>How it works</h2>
+  <p style="max-width:768px;color:var(--dim)">A demo is one JSON file: a list of <b>scenes</b>, each a stack of <b>layers</b> (effects drawn back to front). Edit the JSON on the left — the preview updates as you type and keeps playing the last valid version. Everything is deterministic: the same JSON always renders exactly the same frames. Your work autosaves in this browser. Use <b>Download</b> and drop the file into <code>demos/</code> to publish it (<code>?demo=demos/yours.json</code>).</p>
+</div>
+<script type="module">
+import { FPS, PALETTE, COLOR_NAMES, RAMPS } from './engine/core.js';
+import { FX } from './engine/effects.js';
+import { SONGS } from './engine/songs.js';
+import { validate } from './engine/spec.js';
+import { makeDemo, THEMES } from './engine/templates.js';
+import { Player } from './engine/player.js';
+
+const $ = (id) => document.getElementById(id), src = $('src'), status = $('status');
+const fmt = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+let scrubbing = false;
+const player = new Player($('cv'), {
+  onFrame(f, sc, d) {
+    const t = (f % d.frames) / FPS; $('time').textContent = `${fmt(t)} ${sc.name}`;
+    if (!scrubbing) $('scrub').value = Math.round((t / d.seconds) * 1000);
+    for (const b of $('scenes').children) b.classList.toggle('on', +b.dataset.i === sc.index);
+  },
+});
+
+function apply() {
+  let spec; try { spec = JSON.parse(src.value); } catch (e) { status.className = 'bad'; status.textContent = 'JSON syntax: ' + e.message; return false; }
+  const v = validate(spec);
+  if (v.errors.length) { status.className = 'bad'; status.textContent = v.errors.join('\n'); return false; }
+  const demo = player.load(spec, { keepTime: true });
+  status.className = 'ok'; status.textContent = `OK — ${demo.scenes.length} scenes, ${fmt(demo.seconds)}` + (v.warnings.length ? '\n' + v.warnings.map((w) => 'warning: ' + w).join('\n') : '');
+  $('scenes').replaceChildren(...demo.scenes.map((sc) => el('button', { textContent: sc.name, onclick: () => player.seek(sc.start / FPS + 0.001) }))); [...$('scenes').children].forEach((b, i) => { b.dataset.i = i; });
+  localStorage.setItem('c64demo.studio', src.value);
+  return true;
+}
+let timer; src.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(apply, 350); });
+src.addEventListener('keydown', (e) => { if (e.key === 'Tab') { e.preventDefault(); src.setRangeText('  ', src.selectionStart, src.selectionEnd, 'end'); } });
+const setSpec = (spec) => { src.value = JSON.stringify(spec, null, 2); apply(); };
+
+for (const k in THEMES) $('holiday').append(el('option', { value: k, textContent: k, title: THEMES[k].about }));
+$('gen').onclick = () => { player.seek(0); setSpec(makeDemo($('holiday').value, { title: $('title').value || undefined, message: $('message').value || undefined, seed: parseInt($('seed').value, 10) || 0 })); };
+$('dice').onclick = () => { $('seed').value = Math.floor(Math.random() * 100000); $('gen').onclick(); };
+$('fmt').onclick = () => { try { src.value = JSON.stringify(JSON.parse(src.value), null, 2); } catch { /* shown in status */ } apply(); };
+$('save').onclick = () => { const a = el('a', { href: URL.createObjectURL(new Blob([src.value], { type: 'application/json' })), download: ((() => { try { return JSON.parse(src.value).title; } catch { return ''; } })() || 'demo').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json' }); a.click(); };
+$('open').onclick = () => $('file').click();
+$('file').onchange = async (e) => { const f = e.target.files[0]; if (f) { src.value = await f.text(); player.seek(0); apply(); } };
+$('play').onclick = () => { player.pause(); $('play').textContent = player.paused ? '▶' : '❚❚'; };
+$('snd').onclick = async () => { const on = !player.sid; await player.sound(on); $('snd').textContent = on ? '♪ sound on' : '♪ sound off'; $('snd').classList.toggle('on', on); };
+$('scrub').addEventListener('input', () => { scrubbing = true; if (player.demo) player.seek(($('scrub').value / 1000) * player.demo.seconds); });
+$('scrub').addEventListener('change', () => { scrubbing = false; });
+
+// effect catalogue
+const groups = {}; for (const e of Object.values(FX)) (groups[e.group] ||= []).push(e);
+for (const g in groups) { $('fx').append(el('div', { className: 'g', textContent: g })); for (const e of groups[g]) $('fx').append(el('button', { textContent: e.name, title: e.doc, onclick: () => showFx(e) })); }
+function showFx(e) {
+  const doc = $('fxdoc'); doc.style.display = 'block';
+  const rows = Object.entries(e.params).map(([k, p]) => el('tr', {}, el('td', { textContent: k }), el('td', { textContent: p.t + (p.opts ? ': ' + p.opts.join(' | ') : '') }), el('td', { textContent: JSON.stringify(p.d) }), el('td', { textContent: p.doc || '' })));
+  const snippet = JSON.stringify({ fx: e.name });
+  doc.replaceChildren(el('b', { textContent: e.name }), el('span', { textContent: ' — ' + e.doc }), el('table', {}, ...rows),
+    el('button', { textContent: '+ add to the scene being shown', onclick: () => addLayer(e.name) }), el('span', { textContent: '  or paste: ' + snippet, style: 'color:var(--dim)' }));
+}
+function addLayer(name) {
+  let spec; try { spec = JSON.parse(src.value); } catch { return; }
+  const sc = player.demo ? player.demo.sceneAt(Math.floor(player.time() * FPS)) : null; if (!sc) return;
+  spec.scenes[sc.index].layers.push({ fx: name }); setSpec(spec);
+}
+// palette, ramps, songs
+const names = []; for (const k in COLOR_NAMES) if (!/gray|pink/.test(k)) names[COLOR_NAMES[k]] = k;
+const sw = (i) => el('span', { className: 'sw', title: `${i} ${names[i]}`, style: `background:rgb(${PALETTE[i]});color:${[0, 2, 4, 6, 9, 11].includes(i) ? '#fff' : '#000'}`, textContent: i });
+PALETTE.forEach((_, i) => $('pal').append(el('span', { title: names[i] }, sw(i), ' ' + names[i] + ' ')));
+for (const k in RAMPS) $('ramps').append(el('div', {}, ...RAMPS[k].map(sw), ' ' + k));
+$('songs').textContent = Object.keys(SONGS).join(' · ');
+
+const saved = localStorage.getItem('c64demo.studio');
+if (saved) { src.value = saved; if (!apply()) status.textContent += '\n(restored from autosave)'; } else setSpec(makeDemo('christmas', { seed: 1986 }));
+</script>
+</body>
+</html>

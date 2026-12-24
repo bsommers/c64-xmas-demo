@@ -1,0 +1,618 @@
+{
+  "c64demo": 1,
+  "title": "MERRY CHRISTMAS",
+  "author": "BSOMMERS",
+  "seed": 1986,
+  "music": {
+    "volume": 0.8,
+    "playlist": [
+      {
+        "rest": 7
+      },
+      "deck-the-halls",
+      "god-rest-ye",
+      "jingle-bells",
+      "silent-night",
+      "carol-of-the-bells",
+      "we-wish-you"
+    ]
+  },
+  "scenes": [
+    {
+      "name": "boot",
+      "duration": 7,
+      "border": "lightblue",
+      "fadeIn": 0,
+      "fadeOut": 6,
+      "layers": [
+        {
+          "fx": "bootScreen",
+          "lines": [
+            "",
+            "    **** RETRO 64 DEMO SYSTEM V2 ****",
+            "",
+            " 64K RAM SYSTEM  38911 BYTES OF CHEER",
+            "",
+            "READY.",
+            ">LOAD\"XMAS-DEMO\",8,1",
+            "",
+            "SEARCHING FOR XMAS-DEMO",
+            "LOADING",
+            "READY.",
+            ">RUN"
+          ]
+        },
+        {
+          "fx": "borderFx",
+          "mode": "loading",
+          "from": 3.6,
+          "to": 5.4
+        }
+      ]
+    },
+    {
+      "name": "title",
+      "duration": "song:deck-the-halls",
+      "layers": [
+        {
+          "fx": "starfield",
+          "mode": "left",
+          "speed": 1.9645641967654228
+        },
+        {
+          "fx": "rasterbars",
+          "count": 4,
+          "ramps": [
+            "red",
+            "green",
+            "gold"
+          ],
+          "amp": 97,
+          "speed": 0.1,
+          "spread": 0.6,
+          "target": "both"
+        },
+        {
+          "fx": "particles",
+          "shape": "snow",
+          "count": 60,
+          "colors": [
+            "white",
+            "lightgrey",
+            "grey"
+          ]
+        },
+        {
+          "fx": "text",
+          "text": "MERRY",
+          "y": 20,
+          "scale": 4,
+          "ramp": "gold",
+          "shadow": "black",
+          "swing": 6,
+          "bounce": 4
+        },
+        {
+          "fx": "text",
+          "text": "CHRISTMAS",
+          "y": 58,
+          "scale": 4,
+          "ramp": "green",
+          "shadow": "black",
+          "swing": 6,
+          "bounce": 4
+        },
+        {
+          "fx": "text",
+          "text": "★ SEASON'S GREETINGS ★",
+          "y": 100,
+          "ramp": "rainbow",
+          "cycle": 0.3,
+          "shadow": "black",
+          "wobble": 1
+        },
+        {
+          "fx": "equalizer",
+          "y": 172,
+          "h": 36
+        },
+        {
+          "fx": "scroller",
+          "text": "HO HO HO!   WELCOME TO THE CHRISTMAS DEMO ...   SIXTEEN COLOURS, THREE VOICES, ONE VERY JOLLY RASTER BEAM ...   FORTY YEARS ON AND THE OLD BREADBOX STILL KNOWS HOW TO THROW A PARTY ...   GRAB SOME EGGNOG, TURN UP THE VOLUME AND LET IT SNOW!   ",
+          "y": 180,
+          "scale": 2,
+          "ramp": "ice",
+          "speed": 3,
+          "wave": 3,
+          "bg": "black"
+        }
+      ]
+    },
+    {
+      "name": "street",
+      "duration": "song:god-rest-ye",
+      "layers": [
+        {
+          "fx": "sky",
+          "colors": [
+            "black",
+            "black",
+            "blue",
+            "blue",
+            "lightblue"
+          ],
+          "y1": 168
+        },
+        {
+          "fx": "stars",
+          "count": 82,
+          "y1": 128
+        },
+        {
+          "fx": "moon",
+          "x": 247,
+          "y": 34,
+          "sky": "black"
+        },
+        {
+          "fx": "town",
+          "y": 160,
+          "speed": 0.12,
+          "slot": 26,
+          "minH": 30,
+          "maxH": 64,
+          "silhouette": true,
+          "color": "darkgrey",
+          "seed": 2,
+          "church": 5
+        },
+        {
+          "fx": "town",
+          "y": 168,
+          "speed": 0.35
+        },
+        {
+          "fx": "ground",
+          "y": 168,
+          "bottom": 187,
+          "amp": 0,
+          "color": "white",
+          "shade": "lightgrey"
+        },
+        {
+          "fx": "walkers",
+          "count": 12,
+          "y": 180,
+          "spread": 5,
+          "style": "winter"
+        },
+        {
+          "fx": "particles",
+          "shape": "snow",
+          "count": 150,
+          "colors": [
+            "white",
+            "lightgrey",
+            "grey"
+          ]
+        },
+        {
+          "fx": "text",
+          "text": "OLD TOWN - CHRISTMAS EVE",
+          "y": 8,
+          "color": "white",
+          "shadow": "black",
+          "type": 14,
+          "from": 1,
+          "to": 9
+        },
+        {
+          "fx": "fill",
+          "color": "black",
+          "y0": 187
+        },
+        {
+          "fx": "scroller",
+          "text": "THE SHOPS ARE CLOSING, THE LAMPS ARE LIT AND THE WHOLE TOWN IS OUT FOR A STROLL ...   LISTEN - YOU CAN HEAR THE CAROLLERS FROM THE CHURCH SQUARE ...   GOD REST YE MERRY, GENTLEMEN, LET NOTHING YOU DISMAY ...   ",
+          "y": 190,
+          "color": "yellow",
+          "speed": 1.5
+        }
+      ]
+    },
+    {
+      "name": "sleigh-ride",
+      "duration": "song:jingle-bells",
+      "layers": [
+        {
+          "fx": "sky",
+          "colors": [
+            "black",
+            "black",
+            "blue",
+            "blue",
+            "lightblue"
+          ],
+          "y1": 150
+        },
+        {
+          "fx": "stars",
+          "count": 70,
+          "y1": 110
+        },
+        {
+          "fx": "moon",
+          "x": 248,
+          "y": 56,
+          "r": 24,
+          "glow": "blue"
+        },
+        {
+          "fx": "ground",
+          "y": 138,
+          "amp": 12,
+          "wavelength": 170,
+          "speed": 0.15,
+          "color": "lightgrey",
+          "shade": "grey",
+          "seed": 1
+        },
+        {
+          "fx": "trees",
+          "y": 150,
+          "spacing": 26,
+          "minH": 14,
+          "maxH": 26,
+          "speed": 0.4,
+          "seed": 1
+        },
+        {
+          "fx": "flyer",
+          "sprite": "sleigh",
+          "y": 62,
+          "amp": 16,
+          "period": 10
+        },
+        {
+          "fx": "ground",
+          "y": 162,
+          "amp": 5,
+          "wavelength": 120,
+          "speed": 1.2
+        },
+        {
+          "fx": "trees",
+          "y": 186,
+          "spacing": 74,
+          "minH": 44,
+          "maxH": 78,
+          "speed": 1.6,
+          "lights": true,
+          "seed": 2
+        },
+        {
+          "fx": "particles",
+          "shape": "snow",
+          "count": 170,
+          "colors": [
+            "white",
+            "lightgrey",
+            "grey"
+          ],
+          "wind": -2.2,
+          "speed": 1.2
+        },
+        {
+          "fx": "scroller",
+          "text": "DASHING THROUGH THE SNOW ...   ON DONNER, ON BLITZEN - NEXT STOP: EVERY CHIMNEY IN TOWN!   JINGLE BELLS, JINGLE BELLS, JINGLE ALL THE WAY ...   OH WHAT FUN IT IS TO RIDE ON A ONE-MEGAHERTZ OPEN SLEIGH!   ",
+          "y": 5,
+          "scale": 2,
+          "ramp": "gold",
+          "speed": 3
+        }
+      ]
+    },
+    {
+      "name": "fireside",
+      "duration": "song:silent-night",
+      "fadeIn": 30,
+      "fadeOut": 30,
+      "layers": [
+        {
+          "fx": "room",
+          "floorY": 172
+        },
+        {
+          "fx": "window",
+          "x": 150,
+          "y": 34,
+          "w": 56,
+          "h": 56
+        },
+        {
+          "fx": "fireplace",
+          "x": 22,
+          "y": 172,
+          "w": 108,
+          "h": 90
+        },
+        {
+          "fx": "bigTree",
+          "x": 256,
+          "y": 186,
+          "h": 150
+        },
+        {
+          "fx": "train",
+          "y": 196,
+          "speed": 0.7,
+          "cars": 3,
+          "period": 14
+        },
+        {
+          "fx": "text",
+          "text": "SILENT NIGHT",
+          "y": 6,
+          "scale": 2,
+          "ramp": "ice",
+          "shadow": "black",
+          "swing": 3
+        },
+        {
+          "fx": "text",
+          "text": [
+            "ALL IS",
+            "CALM",
+            "ALL IS",
+            "BRIGHT"
+          ],
+          "x": 146,
+          "y": 100,
+          "color": "yellow",
+          "shadow": "black",
+          "type": 4,
+          "from": 8,
+          "to": 30
+        },
+        {
+          "fx": "text",
+          "text": [
+            "SLEEP IN",
+            "HEAVENLY",
+            "PEACE"
+          ],
+          "x": 146,
+          "y": 104,
+          "color": "white",
+          "shadow": "black",
+          "type": 4,
+          "from": 31
+        }
+      ]
+    },
+    {
+      "name": "demo-part",
+      "duration": "song:carol-of-the-bells",
+      "layers": [
+        {
+          "fx": "rotozoom",
+          "texture": "candy",
+          "colors": [
+            "red",
+            "red",
+            "white",
+            "white",
+            "green",
+            "green",
+            "white",
+            "white"
+          ],
+          "y1": 164,
+          "from": 0,
+          "to": 13.5
+        },
+        {
+          "fx": "wire3d",
+          "shape": "gift",
+          "y": 82,
+          "size": 48,
+          "color": "white",
+          "color2": "yellow",
+          "back": "black",
+          "from": 0,
+          "to": 13.5
+        },
+        {
+          "fx": "plasma",
+          "colors": "xmas",
+          "y1": 164,
+          "zoom": 0.9,
+          "from": 13.5,
+          "to": 27.1
+        },
+        {
+          "fx": "bobs",
+          "sprites": [
+            "gift",
+            "bell",
+            "star",
+            "cane"
+          ],
+          "y": 80,
+          "ay": 52,
+          "from": 13.5,
+          "to": 27.1
+        },
+        {
+          "fx": "starfield",
+          "mode": "warp",
+          "speed": 2,
+          "y1": 164,
+          "from": 27.1
+        },
+        {
+          "fx": "spiralTree",
+          "y": 22,
+          "h": 132,
+          "r": 56,
+          "from": 27.1
+        },
+        {
+          "fx": "wire3d",
+          "shape": "gift",
+          "x": 52,
+          "y": 84,
+          "size": 26,
+          "color": "white",
+          "color2": "red",
+          "from": 27.1
+        },
+        {
+          "fx": "wire3d",
+          "shape": "gift",
+          "x": 268,
+          "y": 84,
+          "size": 26,
+          "color": "yellow",
+          "color2": "lightgreen",
+          "speed": -1.3,
+          "from": 27.1
+        },
+        {
+          "fx": "rasterbars",
+          "count": 3,
+          "ramps": [
+            "red",
+            "green",
+            "gold"
+          ],
+          "amp": 110,
+          "speed": 0.07,
+          "target": "border"
+        },
+        {
+          "fx": "fill",
+          "color": "black",
+          "y0": 164
+        },
+        {
+          "fx": "scroller",
+          "text": "AND NOW FOR THE OBLIGATORY DEMO PART!   PLASMA ... SPIRALS ... VECTORS ... ROTOZOOM ... ALL HAND-WRAPPED AND TIED WITH A BOW ...   GREETINGS FLY OUT TO:   SANTA  ★  RUDOLPH  ★  THE ELVES  ★  FROSTY  ★  ALL SCENERS OLD AND NEW  ★  EVERYONE STILL LOADING FROM TAPE  ★  YOU   ...   ",
+          "y": 174,
+          "scale": 2,
+          "ramp": "rainbow",
+          "cycle": 0.2,
+          "speed": 3,
+          "wave": 7,
+          "waveLen": 90
+        }
+      ]
+    },
+    {
+      "name": "finale",
+      "duration": "song:we-wish-you",
+      "fadeOut": 40,
+      "layers": [
+        {
+          "fx": "sky",
+          "colors": [
+            "black",
+            "black",
+            "blue",
+            "blue"
+          ],
+          "y1": 168
+        },
+        {
+          "fx": "stars",
+          "count": 82,
+          "y1": 128
+        },
+        {
+          "fx": "fireworks",
+          "period": 26,
+          "y1": 90,
+          "launchY": 130
+        },
+        {
+          "fx": "town",
+          "y": 168,
+          "speed": 0,
+          "seed": 3
+        },
+        {
+          "fx": "ground",
+          "y": 168,
+          "bottom": 187,
+          "amp": 0,
+          "color": "white",
+          "shade": "lightgrey"
+        },
+        {
+          "fx": "bigTree",
+          "x": 160,
+          "y": 182,
+          "h": 104,
+          "snow": true
+        },
+        {
+          "fx": "snowman",
+          "x": 282,
+          "y": 184
+        },
+        {
+          "fx": "carolers",
+          "x": 34,
+          "y": 184,
+          "count": 5,
+          "style": "winter"
+        },
+        {
+          "fx": "walkers",
+          "count": 4,
+          "y": 182,
+          "spread": 3,
+          "style": "winter",
+          "dogs": false,
+          "seed": 9
+        },
+        {
+          "fx": "particles",
+          "shape": "snow",
+          "count": 100,
+          "colors": [
+            "white",
+            "lightgrey",
+            "grey"
+          ]
+        },
+        {
+          "fx": "text",
+          "text": [
+            "MERRY CHRISTMAS",
+            "& A HAPPY NEW YEAR"
+          ],
+          "y": 6,
+          "scale": 2,
+          "ramp": "gold",
+          "shadow": "black",
+          "bounce": 3,
+          "lineGap": 5
+        },
+        {
+          "fx": "fill",
+          "color": "black",
+          "y0": 187
+        },
+        {
+          "fx": "scroller",
+          "text": "THAT'S ALL FOLKS!   CODE, PIXELS AND MUSIC ARRANGEMENT MADE WITH THE C64 DEMO MAKER ...   PRESS SPACE TO PAUSE, ARROWS TO SKIP ...   THE DEMO LOOPS FOREVER - JUST LIKE CHRISTMAS LEFTOVERS ...   SEE YOU NEXT YEAR!   GREETINGS TO SANTA, RUDOLPH, THE ELVES, FROSTY, ALL SCENERS OLD AND NEW, EVERYONE STILL LOADING FROM TAPE, YOU ...   CODED BY BSOMMERS ...   ",
+          "y": 190,
+          "color": "yellow",
+          "speed": 1.5,
+          "ramp": "gold"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,470 @@
+{
+  "c64demo": 1,
+  "title": "HAPPY 4TH OF JULY",
+  "author": "BSOMMERS",
+  "seed": 1986,
+  "music": {
+    "volume": 0.8,
+    "playlist": [
+      {
+        "rest": 7
+      },
+      "yankee-doodle",
+      "raster-rider",
+      {
+        "song": "raster-rider",
+        "id": "rider-2",
+        "transpose": 5,
+        "repeat": 2
+      },
+      {
+        "song": "yankee-doodle",
+        "id": "yankee-finale",
+        "bpm": 152
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "name": "boot",
+      "duration": 7,
+      "border": "lightblue",
+      "fadeIn": 0,
+      "fadeOut": 6,
+      "layers": [
+        {
+          "fx": "bootScreen",
+          "lines": [
+            "",
+            "    **** RETRO 64 DEMO SYSTEM V2 ****",
+            "",
+            " 64K RAM SYSTEM  38911 BYTES OF CHEER",
+            "",
+            "READY.",
+            ">LOAD\"FIREWORKS\",8,1",
+            "",
+            "SEARCHING FOR FIREWORKS",
+            "LOADING",
+            "READY.",
+            ">RUN"
+          ]
+        },
+        {
+          "fx": "borderFx",
+          "mode": "loading",
+          "from": 3.6,
+          "to": 5.4
+        }
+      ]
+    },
+    {
+      "name": "title",
+      "duration": "song:yankee-doodle",
+      "layers": [
+        {
+          "fx": "starfield",
+          "mode": "left",
+          "speed": 1.9645641967654228
+        },
+        {
+          "fx": "rasterbars",
+          "count": 4,
+          "ramps": [
+            "red",
+            "grey",
+            "blue"
+          ],
+          "amp": 97,
+          "speed": 0.1,
+          "spread": 0.6,
+          "target": "both"
+        },
+        {
+          "fx": "particles",
+          "shape": "confetti",
+          "count": 50,
+          "colors": [
+            "red",
+            "white",
+            "lightblue"
+          ]
+        },
+        {
+          "fx": "text",
+          "text": "HAPPY 4TH",
+          "y": 20,
+          "scale": 4,
+          "ramp": "grey",
+          "shadow": "black",
+          "swing": 6,
+          "bounce": 4
+        },
+        {
+          "fx": "text",
+          "text": "OF JULY",
+          "y": 58,
+          "scale": 4,
+          "ramp": "blue",
+          "shadow": "black",
+          "swing": 6,
+          "bounce": 4
+        },
+        {
+          "fx": "text",
+          "text": "★ ★ ★ ★ ★",
+          "y": 100,
+          "ramp": "rainbow",
+          "cycle": 0.3,
+          "shadow": "black",
+          "wobble": 1
+        },
+        {
+          "fx": "equalizer",
+          "y": 172,
+          "h": 36
+        },
+        {
+          "fx": "scroller",
+          "text": "WELCOME TO THE INDEPENDENCE DAY DEMO ...   HOT DOGS, MARCHING BANDS AND 64 KILOBYTES OF FREEDOM ...   ",
+          "y": 180,
+          "scale": 2,
+          "ramp": "ice",
+          "speed": 3,
+          "wave": 3,
+          "bg": "black"
+        }
+      ]
+    },
+    {
+      "name": "street",
+      "duration": "song:raster-rider",
+      "layers": [
+        {
+          "fx": "sky",
+          "colors": [
+            "black",
+            "black",
+            "blue",
+            "blue"
+          ],
+          "y1": 168
+        },
+        {
+          "fx": "stars",
+          "count": 82,
+          "y1": 128
+        },
+        {
+          "fx": "moon",
+          "x": 247,
+          "y": 34,
+          "sky": "black"
+        },
+        {
+          "fx": "town",
+          "y": 160,
+          "speed": 0.12,
+          "slot": 26,
+          "minH": 30,
+          "maxH": 64,
+          "silhouette": true,
+          "color": "darkgrey",
+          "seed": 2,
+          "church": 5
+        },
+        {
+          "fx": "fireworks",
+          "period": 45,
+          "y1": 80,
+          "launchY": 120,
+          "colors": [
+            "red",
+            "white",
+            "lightblue"
+          ]
+        },
+        {
+          "fx": "town",
+          "y": 168,
+          "speed": 0.35,
+          "snow": false,
+          "church": 0
+        },
+        {
+          "fx": "ground",
+          "y": 168,
+          "bottom": 187,
+          "amp": 0,
+          "color": "green",
+          "shade": "black"
+        },
+        {
+          "fx": "walkers",
+          "count": 12,
+          "y": 180,
+          "spread": 5,
+          "style": "plain"
+        },
+        {
+          "fx": "particles",
+          "shape": "confetti",
+          "count": 50,
+          "colors": [
+            "red",
+            "white",
+            "lightblue"
+          ]
+        },
+        {
+          "fx": "text",
+          "text": "MAIN STREET PARADE",
+          "y": 8,
+          "color": "white",
+          "shadow": "black",
+          "type": 14,
+          "from": 1,
+          "to": 9
+        },
+        {
+          "fx": "fill",
+          "color": "black",
+          "y0": 187
+        },
+        {
+          "fx": "scroller",
+          "text": "THE PARADE IS COMING DOWN MAIN STREET ...   ",
+          "y": 190,
+          "color": "yellow",
+          "speed": 1.5
+        }
+      ]
+    },
+    {
+      "name": "demo-part",
+      "duration": "song:rider-2",
+      "layers": [
+        {
+          "fx": "rotozoom",
+          "texture": "checker",
+          "colors": [
+            "red",
+            "white",
+            "blue",
+            "white"
+          ],
+          "y1": 164,
+          "from": 0,
+          "to": 13.7
+        },
+        {
+          "fx": "wire3d",
+          "shape": "star",
+          "y": 82,
+          "size": 48,
+          "color": "white",
+          "color2": "yellow",
+          "back": "black",
+          "from": 0,
+          "to": 13.7
+        },
+        {
+          "fx": "plasma",
+          "colors": "usa",
+          "y1": 164,
+          "zoom": 0.9,
+          "from": 13.7,
+          "to": 27.4
+        },
+        {
+          "fx": "bobs",
+          "sprites": [
+            "flag",
+            "star"
+          ],
+          "y": 80,
+          "ay": 52,
+          "from": 13.7,
+          "to": 27.4
+        },
+        {
+          "fx": "starfield",
+          "mode": "warp",
+          "speed": 2,
+          "y1": 164,
+          "from": 27.4
+        },
+        {
+          "fx": "spiralTree",
+          "y": 22,
+          "h": 132,
+          "r": 56,
+          "from": 27.4,
+          "star": false,
+          "colors": "usa"
+        },
+        {
+          "fx": "wire3d",
+          "shape": "star",
+          "x": 52,
+          "y": 84,
+          "size": 26,
+          "color": "white",
+          "color2": "red",
+          "from": 27.4
+        },
+        {
+          "fx": "wire3d",
+          "shape": "star",
+          "x": 268,
+          "y": 84,
+          "size": 26,
+          "color": "yellow",
+          "color2": "lightgreen",
+          "speed": -1.3,
+          "from": 27.4
+        },
+        {
+          "fx": "rasterbars",
+          "count": 3,
+          "ramps": [
+            "red",
+            "grey",
+            "blue"
+          ],
+          "amp": 110,
+          "speed": 0.07,
+          "target": "border"
+        },
+        {
+          "fx": "fill",
+          "color": "black",
+          "y0": 164
+        },
+        {
+          "fx": "scroller",
+          "text": "BOMBS BURSTING IN AIR - WELL, PIXELS ANYWAY ...   HERE IS THE DEMO PART ...   GREETINGS FLY OUT TO:   UNCLE SAM  ★  THE MARCHING BAND  ★  THE GRILL MASTER  ★  YOU   ...   ",
+          "y": 174,
+          "scale": 2,
+          "ramp": "rainbow",
+          "cycle": 0.2,
+          "speed": 3,
+          "wave": 7,
+          "waveLen": 90
+        }
+      ]
+    },
+    {
+      "name": "finale",
+      "duration": "song:yankee-finale",
+      "fadeOut": 40,
+      "layers": [
+        {
+          "fx": "sky",
+          "colors": [
+            "black",
+            "black",
+            "blue",
+            "blue"
+          ],
+          "y1": 168
+        },
+        {
+          "fx": "stars",
+          "count": 82,
+          "y1": 128
+        },
+        {
+          "fx": "fireworks",
+          "period": 26,
+          "y1": 90,
+          "launchY": 130,
+          "colors": [
+            "red",
+            "white",
+            "lightblue"
+          ]
+        },
+        {
+          "fx": "town",
+          "y": 168,
+          "speed": 0,
+          "seed": 3,
+          "snow": false,
+          "church": 0
+        },
+        {
+          "fx": "ground",
+          "y": 168,
+          "bottom": 187,
+          "amp": 0,
+          "color": "green",
+          "shade": "black"
+        },
+        {
+          "fx": "bobs",
+          "sprites": [
+            "flag",
+            "star"
+          ],
+          "count": 6,
+          "y": 120,
+          "ay": 24,
+          "ax": 130,
+          "scale": 2
+        },
+        {
+          "fx": "carolers",
+          "x": 34,
+          "y": 184,
+          "count": 5,
+          "style": "plain"
+        },
+        {
+          "fx": "walkers",
+          "count": 4,
+          "y": 182,
+          "spread": 3,
+          "style": "plain",
+          "dogs": false,
+          "seed": 9
+        },
+        {
+          "fx": "particles",
+          "shape": "confetti",
+          "count": 50,
+          "colors": [
+            "red",
+            "white",
+            "lightblue"
+          ]
+        },
+        {
+          "fx": "text",
+          "text": [
+            "HAPPY 4TH OF JULY",
+            "★ ★ ★"
+          ],
+          "y": 6,
+          "scale": 2,
+          "ramp": "grey",
+          "shadow": "black",
+          "bounce": 3,
+          "lineGap": 5
+        },
+        {
+          "fx": "fill",
+          "color": "black",
+          "y0": 187
+        },
+        {
+          "fx": "scroller",
+          "text": "HAPPY FOURTH!   MADE WITH THE C64 DEMO MAKER ...   GREETINGS TO UNCLE SAM, THE MARCHING BAND, THE GRILL MASTER, YOU ...   CODED BY BSOMMERS ...   ",
+          "y": 190,
+          "color": "yellow",
+          "speed": 1.5,
+          "ramp": "gold"
+        }
+      ]
+    }
+  ]
+}

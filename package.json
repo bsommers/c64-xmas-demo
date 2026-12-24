@@ -1,0 +1,16 @@
+{
+  "name": "c64-demo-maker",
+  "version": "1.0.0",
+  "description": "Make retro C64-style demoscene demos for Christmas and every other holiday. Deterministic, zero dependencies.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "bin": { "c64demo": "tools/c64demo.mjs" },
+  "scripts": {
+    "serve": "node tools/c64demo.mjs serve",
+    "test": "node --test test/",
+    "golden": "node tools/c64demo.mjs golden",
+    "docs": "node tools/c64demo.mjs effects --md > docs/EFFECTS.md",
+    "demos": "for h in christmas halloween newyear valentine birthday july4; do node tools/c64demo.mjs new $h --force --author BSOMMERS --out demos/$h.json; done; mv demos/christmas.json demos/xmas.json"
+  },
+  "engines": { "node": ">=18" }
+}

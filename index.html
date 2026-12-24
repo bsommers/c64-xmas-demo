@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C64 Christmas Demo</title>
+<meta name="description" content="A retro Commodore 64 style Christmas demo: snow, old town, sleigh ride, fireside, SID-style carols. Made with the C64 Demo Maker.">
+<style>
+  html, body { margin: 0; height: 100%; background: #0a0a12; color: #8f8fd8; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; overflow: hidden; }
+  #stage { position: fixed; inset: 0 0 34px 0; display: grid; place-items: center; }
+  #tube { position: relative; line-height: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 0 60px rgba(112, 109, 235, .35), 0 0 0 2px #1b1b2b; cursor: pointer; }
+  canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+  #crt { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(0,0,0,0) 50%, rgba(0,0,0,.3) 100%), radial-gradient(ellipse at center, rgba(0,0,0,0) 60%, rgba(0,0,0,.42) 100%); }
+  body.nocrt #crt { display: none; }
+  #start { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; background: rgba(46, 44, 155, .55); color: #fff; line-height: 1.6; font-size: clamp(13px, 2.4vw, 24px); letter-spacing: .12em; text-shadow: 2px 2px 0 #000; }
+  #start b { display: block; animation: blink 1s steps(2) infinite; color: #edf171; }
+  @keyframes blink { 50% { opacity: 0; } }
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; height: 34px; display: flex; gap: 14px; align-items: center; padding: 0 12px; background: #11111d; border-top: 1px solid #25253d; white-space: nowrap; overflow: hidden; }
+  #bar a { color: #70cec8; text-decoration: none; } #bar a:hover { color: #fff; }
+  #hud { color: #edf171; min-width: 21em; } nav { display: flex; gap: 12px; margin-left: auto; } .keys { color: #6a6a9a; }
+  #err { position: fixed; inset: 20px; color: #ff9a9a; white-space: pre-wrap; display: none; z-index: 5; }
+  @media (max-width: 900px) { .keys { display: none; } }
+</style>
+</head>
+<body>
+<div id="stage"><div id="tube"><canvas id="cv"></canvas><div id="crt"></div>
+  <div id="start"><div><span id="ttl">C64 DEMO</span><b>CLICK OR PRESS SPACE TO RUN</b><small>TURN YOUR SOUND ON</small></div></div></div></div>
+<pre id="err"></pre>
+<div id="bar">
+  <span id="hud">LOADING...</span>
+  <span class="keys">SPACE pause · ←/→ scene · M mute · C crt · F fullscreen</span>
+  <nav>
+    <a href="?demo=demos/xmas.json">xmas</a><a href="?demo=demos/halloween.json">halloween</a><a href="?demo=demos/newyear.json">new year</a><a href="?demo=demos/valentine.json">valentine</a><a href="?demo=demos/birthday.json">birthday</a><a href="?demo=demos/july4.json">july 4</a>
+    <a href="studio.html"><b>★ make your own</b></a><a href="https://github.com/bsommers/c64-xmas-demo">github</a>
+  </nav>
+</div>
+<script type="module">
+import { BW, BH, FPS } from './engine/core.js';
+import { Player } from './engine/player.js';
+
+const q = new URLSearchParams(location.search), url = q.get('demo') || 'demos/xmas.json';
+const $ = (id) => document.getElementById(id), cv = $('cv'), hud = $('hud');
+const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const player = new Player(cv, {
+  onFrame(f, sc, d) {
+    if (f % 10) return; const t = (f % d.frames) / FPS, seg = d.music.segs.find((s) => t >= s.t0 && t < s.t1);
+    hud.textContent = `${fmt(t)}/${fmt(d.seconds)}  ${sc.name.toUpperCase()}${seg && seg.id ? '  ♪ ' + seg.title : ''}`;
+  },
+});
+function fit() {
+  const st = $('stage').getBoundingClientRect(), k = Math.min(st.width / BW, st.height / BH), ki = k >= 2 ? Math.floor(k) : k;
+  cv.style.width = BW * ki + 'px'; cv.style.height = BH * ki + 'px'; $('crt').style.backgroundSize = `100% ${ki}px, 100% 100%`;
+}
+addEventListener('resize', fit); fit();
+
+let started = false;
+async function start() { if (started) return; started = true; $('start').style.display = 'none'; player.seek(q.has('t') ? +q.get('t') : 0); player.pause(false); await player.sound(true); if (q.has('mute')) player.mute(true); }
+try {
+  const res = await fetch(url); if (!res.ok) throw new Error(`cannot load ${url} (${res.status})`);
+  const demo = player.load(await res.json()); player.pause(true);
+  document.title = demo.title + ' — C64 demo'; $('ttl').textContent = demo.title; hud.textContent = 'READY.';
+} catch (e) { $('err').style.display = 'block'; $('err').textContent = String(e.message || e); }
+
+addEventListener('error', (e) => { $('err').style.display = 'block'; $('err').textContent += (e.message || e) + '\n'; });
+addEventListener('unhandledrejection', (e) => { $('err').style.display = 'block'; $('err').textContent += (e.reason?.message || e.reason) + '\n'; });
+if (q.has('autostart')) start();
+$('tube').addEventListener('click', () => { if (!started) start(); else player.pause(); });
+addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!started) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); start(); } return; }
+  if (e.key === ' ') { e.preventDefault(); player.pause(); }
+  else if (e.key === 'ArrowRight') player.seekScene(1);
+  else if (e.key === 'ArrowLeft') player.seekScene(-1);
+  else if (e.key === 'm' || e.key === 'M') player.mute(!player.muted);
+  else if (e.key === 'c' || e.key === 'C') document.body.classList.toggle('nocrt');
+  else if (e.key === 'f' || e.key === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); }
+});
+</script>
+</body>
+</html>

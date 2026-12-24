@@ -1,0 +1,506 @@
+{
+  "c64demo": 1,
+  "title": "HAPPY HALLOWEEN",
+  "author": "BSOMMERS",
+  "seed": 1986,
+  "music": {
+    "volume": 0.8,
+    "playlist": [
+      {
+        "rest": 7
+      },
+      "mountain-king",
+      "crypt-crawl",
+      {
+        "song": "mountain-king",
+        "id": "king-turbo",
+        "bpm": 172
+      },
+      {
+        "song": "crypt-crawl",
+        "id": "crypt-finale",
+        "bpm": 132,
+        "repeat": 2
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "name": "boot",
+      "duration": 7,
+      "border": "lightblue",
+      "fadeIn": 0,
+      "fadeOut": 6,
+      "layers": [
+        {
+          "fx": "bootScreen",
+          "lines": [
+            "",
+            "    **** RETRO 64 DEMO SYSTEM V2 ****",
+            "",
+            " 64K RAM SYSTEM  38911 BYTES OF CHEER",
+            "",
+            "READY.",
+            ">LOAD\"SPOOKY\",8,1",
+            "",
+            "SEARCHING FOR SPOOKY",
+            "LOADING",
+            "READY.",
+            ">RUN"
+          ]
+        },
+        {
+          "fx": "borderFx",
+          "mode": "loading",
+          "from": 3.6,
+          "to": 5.4
+        }
+      ]
+    },
+    {
+      "name": "title",
+      "duration": "song:mountain-king",
+      "layers": [
+        {
+          "fx": "starfield",
+          "mode": "left",
+          "speed": 1.9645641967654228
+        },
+        {
+          "fx": "rasterbars",
+          "count": 4,
+          "ramps": [
+            "pumpkin",
+            "purple",
+            "slime"
+          ],
+          "amp": 97,
+          "speed": 0.1,
+          "spread": 0.6,
+          "target": "both"
+        },
+        {
+          "fx": "particles",
+          "shape": "leaves",
+          "count": 40,
+          "colors": [
+            "orange",
+            "yellow",
+            "red",
+            "brown"
+          ],
+          "wind": 1.2,
+          "speed": 0.7
+        },
+        {
+          "fx": "text",
+          "text": "HAPPY",
+          "y": 20,
+          "scale": 4,
+          "ramp": "gold",
+          "shadow": "black",
+          "swing": 6,
+          "bounce": 4
+        },
+        {
+          "fx": "text",
+          "text": "HALLOWEEN",
+          "y": 58,
+          "scale": 4,
+          "ramp": "green",
+          "shadow": "black",
+          "swing": 6,
+          "bounce": 4
+        },
+        {
+          "fx": "text",
+          "text": "- TRICK OR TREAT -",
+          "y": 100,
+          "ramp": "rainbow",
+          "cycle": 0.3,
+          "shadow": "black",
+          "wobble": 1
+        },
+        {
+          "fx": "equalizer",
+          "y": 172,
+          "h": 36
+        },
+        {
+          "fx": "scroller",
+          "text": "BOO!   WELCOME, FOOLISH MORTAL, TO THE HALLOWEEN DEMO ...   IT IS DARK ... IT IS LATE ... AND SOMETHING IS SCRATCHING INSIDE THE DISK DRIVE ...   ",
+          "y": 180,
+          "scale": 2,
+          "ramp": "ice",
+          "speed": 3,
+          "wave": 3,
+          "bg": "black"
+        }
+      ]
+    },
+    {
+      "name": "street",
+      "duration": "song:crypt-crawl",
+      "layers": [
+        {
+          "fx": "sky",
+          "colors": [
+            "black",
+            "black",
+            "purple",
+            "purple",
+            "orange"
+          ],
+          "y1": 168
+        },
+        {
+          "fx": "stars",
+          "count": 82,
+          "y1": 128
+        },
+        {
+          "fx": "moon",
+          "x": 247,
+          "y": 34,
+          "sky": "black",
+          "r": 22,
+          "glow": "purple"
+        },
+        {
+          "fx": "town",
+          "y": 160,
+          "speed": 0.12,
+          "slot": 26,
+          "minH": 30,
+          "maxH": 64,
+          "silhouette": true,
+          "color": "darkgrey",
+          "seed": 2,
+          "church": 5,
+          "lit": "orange"
+        },
+        {
+          "fx": "flyer",
+          "sprite": "witch",
+          "y": 46,
+          "dir": "left",
+          "period": 11
+        },
+        {
+          "fx": "town",
+          "y": 168,
+          "speed": 0.35,
+          "snow": false,
+          "lit": "orange",
+          "colors": [
+            "darkgrey",
+            "brown",
+            "purple",
+            "grey"
+          ],
+          "roofs": [
+            "black",
+            "darkgrey",
+            "brown"
+          ],
+          "windows": 0.35
+        },
+        {
+          "fx": "ground",
+          "y": 168,
+          "bottom": 187,
+          "amp": 0,
+          "color": "brown",
+          "shade": "black"
+        },
+        {
+          "fx": "walkers",
+          "count": 12,
+          "y": 180,
+          "spread": 5,
+          "style": "spooky"
+        },
+        {
+          "fx": "particles",
+          "shape": "leaves",
+          "count": 40,
+          "colors": [
+            "orange",
+            "yellow",
+            "red",
+            "brown"
+          ],
+          "wind": 1.2,
+          "speed": 0.7
+        },
+        {
+          "fx": "particles",
+          "shape": "bat",
+          "count": 7,
+          "speed": 0.25,
+          "wind": 2.2,
+          "sway": 18,
+          "y1": 110
+        },
+        {
+          "fx": "text",
+          "text": "MIDNIGHT ON ELM STREET",
+          "y": 8,
+          "color": "white",
+          "shadow": "black",
+          "type": 14,
+          "from": 1,
+          "to": 9
+        },
+        {
+          "fx": "fill",
+          "color": "black",
+          "y0": 187
+        },
+        {
+          "fx": "scroller",
+          "text": "THE WHOLE NEIGHBOURHOOD IS OUT TRICK-OR-TREATING ...   WITCHES, GHOSTS AND ONE OR TWO PUMPKIN HEADS ...   KEEP YOUR CANDY CLOSE!   ",
+          "y": 190,
+          "color": "yellow",
+          "speed": 1.5
+        }
+      ]
+    },
+    {
+      "name": "demo-part",
+      "duration": "song:king-turbo",
+      "layers": [
+        {
+          "fx": "rotozoom",
+          "texture": "pumpkin",
+          "colors": [
+            "black"
+          ],
+          "y1": 164,
+          "from": 0,
+          "to": 11.2
+        },
+        {
+          "fx": "wire3d",
+          "shape": "octa",
+          "y": 82,
+          "size": 48,
+          "color": "white",
+          "color2": "yellow",
+          "back": "black",
+          "from": 0,
+          "to": 11.2
+        },
+        {
+          "fx": "plasma",
+          "colors": "pumpkin",
+          "y1": 164,
+          "zoom": 0.9,
+          "from": 11.2,
+          "to": 22.3
+        },
+        {
+          "fx": "bobs",
+          "sprites": [
+            "pumpkin",
+            "ghost",
+            "bat"
+          ],
+          "y": 80,
+          "ay": 52,
+          "from": 11.2,
+          "to": 22.3
+        },
+        {
+          "fx": "starfield",
+          "mode": "warp",
+          "speed": 2,
+          "y1": 164,
+          "from": 22.3
+        },
+        {
+          "fx": "spiralTree",
+          "y": 22,
+          "h": 132,
+          "r": 56,
+          "from": 22.3,
+          "star": false,
+          "colors": "pumpkin"
+        },
+        {
+          "fx": "wire3d",
+          "shape": "octa",
+          "x": 52,
+          "y": 84,
+          "size": 26,
+          "color": "white",
+          "color2": "red",
+          "from": 22.3
+        },
+        {
+          "fx": "wire3d",
+          "shape": "octa",
+          "x": 268,
+          "y": 84,
+          "size": 26,
+          "color": "yellow",
+          "color2": "lightgreen",
+          "speed": -1.3,
+          "from": 22.3
+        },
+        {
+          "fx": "rasterbars",
+          "count": 3,
+          "ramps": [
+            "pumpkin",
+            "purple",
+            "slime"
+          ],
+          "amp": 110,
+          "speed": 0.07,
+          "target": "border"
+        },
+        {
+          "fx": "fill",
+          "color": "black",
+          "y0": 164
+        },
+        {
+          "fx": "scroller",
+          "text": "THE DEMO PART RISES FROM THE CRYPT ...   CURSED PLASMA ... HAUNTED VECTORS ... ROTO-PUMPKINS ...   GREETINGS FLY OUT TO:   THE WITCH NEXT DOOR  ★  COUNT DISKULA  ★  ALL GHOSTS IN THE MACHINE  ★  THE MONSTER UNDER THE BED  ★  YOU   ...   ",
+          "y": 174,
+          "scale": 2,
+          "ramp": "rainbow",
+          "cycle": 0.2,
+          "speed": 3,
+          "wave": 7,
+          "waveLen": 90
+        }
+      ]
+    },
+    {
+      "name": "finale",
+      "duration": "song:crypt-finale",
+      "fadeOut": 40,
+      "layers": [
+        {
+          "fx": "sky",
+          "colors": [
+            "black",
+            "black",
+            "blue",
+            "blue"
+          ],
+          "y1": 168
+        },
+        {
+          "fx": "stars",
+          "count": 82,
+          "y1": 128
+        },
+        {
+          "fx": "fireworks",
+          "period": 26,
+          "y1": 90,
+          "launchY": 130
+        },
+        {
+          "fx": "town",
+          "y": 168,
+          "speed": 0,
+          "seed": 3,
+          "snow": false,
+          "lit": "orange",
+          "colors": [
+            "darkgrey",
+            "brown",
+            "purple",
+            "grey"
+          ],
+          "roofs": [
+            "black",
+            "darkgrey",
+            "brown"
+          ],
+          "windows": 0.35
+        },
+        {
+          "fx": "ground",
+          "y": 168,
+          "bottom": 187,
+          "amp": 0,
+          "color": "brown",
+          "shade": "black"
+        },
+        {
+          "fx": "bobs",
+          "sprites": [
+            "pumpkin",
+            "ghost",
+            "bat"
+          ],
+          "count": 6,
+          "y": 120,
+          "ay": 24,
+          "ax": 130,
+          "scale": 2
+        },
+        {
+          "fx": "carolers",
+          "x": 34,
+          "y": 184,
+          "count": 5,
+          "style": "spooky"
+        },
+        {
+          "fx": "walkers",
+          "count": 4,
+          "y": 182,
+          "spread": 3,
+          "style": "spooky",
+          "dogs": false,
+          "seed": 9
+        },
+        {
+          "fx": "particles",
+          "shape": "leaves",
+          "count": 40,
+          "colors": [
+            "orange",
+            "yellow",
+            "red",
+            "brown"
+          ],
+          "wind": 1.2,
+          "speed": 0.7
+        },
+        {
+          "fx": "text",
+          "text": [
+            "HAPPY HALLOWEEN",
+            "STAY SPOOKY"
+          ],
+          "y": 6,
+          "scale": 2,
+          "ramp": "gold",
+          "shadow": "black",
+          "bounce": 3,
+          "lineGap": 5
+        },
+        {
+          "fx": "fill",
+          "color": "black",
+          "y0": 187
+        },
+        {
+          "fx": "scroller",
+          "text": "YOU SURVIVED!   MADE WITH THE C64 DEMO MAKER ...   THE DEMO LOOPS FOREVER - THERE IS NO ESCAPE ...   GREETINGS TO THE WITCH NEXT DOOR, COUNT DISKULA, ALL GHOSTS IN THE MACHINE, THE MONSTER UNDER THE BED, YOU ...   CODED BY BSOMMERS ...   ",
+          "y": 190,
+          "color": "yellow",
+          "speed": 1.5,
+          "ramp": "gold"
+        }
+      ]
+    }
+  ]
+}

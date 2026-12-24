@@ -1,0 +1,21 @@
+{
+  "c64demo": 1,
+  "title": "HELLO WORLD",
+  "author": "YOU",
+  "seed": 64,
+  "note": "The smallest useful demo. Hand-written, no generator. Copy me!",
+  "music": { "playlist": ["raster-rider"] },
+  "scenes": [
+    {
+      "name": "hello",
+      "duration": "song:raster-rider",
+      "layers": [
+        { "fx": "starfield", "mode": "warp" },
+        { "fx": "rasterbars", "ramps": ["blue", "purple"], "target": "both" },
+        { "fx": "text", "text": "HELLO", "y": 40, "scale": 5, "ramp": "gold", "shadow": "black", "bounce": 4 },
+        { "fx": "text", "text": "WORLD", "y": 90, "scale": 5, "ramp": "ice", "shadow": "black", "bounce": 4 },
+        { "fx": "scroller", "text": "THIS WHOLE DEMO IS 20 LINES OF JSON ...   EDIT ME IN THE STUDIO OR ANY TEXT EDITOR ...   ", "y": 176, "scale": 2, "ramp": "rainbow", "cycle": 0.2, "wave": 6 }
+      ]
+    }
+  ]
+}
