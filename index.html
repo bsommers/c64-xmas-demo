@@ -6,7 +6,7 @@
 <title>C64 Christmas Demo</title>
 <meta name="description" content="A retro Commodore 64 style Christmas demo: snow, old town, sleigh ride, fireside, SID-style carols. Made with the C64 Demo Maker.">
 <style>
-  html, body { margin: 0; height: 100%; background: #0a0a12; color: #8f8fd8; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; overflow: hidden; }
+  html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; margin: 0; height: 100%; background: #0a0a12; color: #8f8fd8; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; overflow: hidden; }
   #stage { position: fixed; inset: 0 0 34px 0; display: grid; place-items: center; }
   #tube { position: relative; line-height: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 0 60px rgba(112, 109, 235, .35), 0 0 0 2px #1b1b2b; cursor: pointer; }
   canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
@@ -16,7 +16,10 @@
   #start { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; background: rgba(46, 44, 155, .55); color: #fff; line-height: 1.6; font-size: clamp(13px, 2.4vw, 24px); letter-spacing: .12em; text-shadow: 2px 2px 0 #000; }
   #start b { display: block; animation: blink 1s steps(2) infinite; color: #edf171; }
   @keyframes blink { 50% { opacity: 0; } }
-  #bar { position: fixed; left: 0; right: 0; bottom: 0; height: 34px; display: flex; gap: 14px; align-items: center; padding: 0 12px; background: #11111d; border-top: 1px solid #25253d; white-space: nowrap; overflow: hidden; }
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; height: 34px; display: flex; gap: 14px; align-items: center; padding: 0 12px; background: #11111d; border-top: 1px solid #25253d; white-space: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  #bar::-webkit-scrollbar { display: none; }
+  #ctl { display: flex; gap: 6px; } #ctl button { font: inherit; color: #edf171; background: #1b1b2b; border: 1px solid #35355a; border-radius: 4px; height: 26px; min-width: 34px; padding: 0 8px; cursor: pointer; }
+  #ctl button:active { background: #35355a; }
   #bar a { color: #70cec8; text-decoration: none; } #bar a:hover { color: #fff; }
   #hud { color: #edf171; min-width: 21em; } nav { display: flex; gap: 12px; margin-left: auto; } .keys { color: #6a6a9a; }
   #err { position: fixed; inset: 20px; color: #ff9a9a; white-space: pre-wrap; display: none; z-index: 5; }
@@ -25,9 +28,10 @@
 </head>
 <body>
 <div id="stage"><div id="tube"><canvas id="cv"></canvas><div id="crt"></div>
-  <div id="start"><div><span id="ttl">C64 DEMO</span><b>CLICK OR PRESS SPACE TO RUN</b><small>TURN YOUR SOUND ON</small></div></div></div></div>
+  <div id="start"><div><span id="ttl">C64 DEMO</span><b id="go">CLICK OR PRESS SPACE TO RUN</b><small id="hint">TURN YOUR SOUND ON</small></div></div></div></div>
 <pre id="err"></pre>
 <div id="bar">
+  <span id="ctl"><button id="prev" aria-label="Previous scene">◀◀</button><button id="pp" aria-label="Pause or play">▮▮</button><button id="next" aria-label="Next scene">▶▶</button><button id="snd" aria-label="Mute">♪</button></span>
   <span id="hud">LOADING...</span>
   <span class="keys">SPACE pause · ←/→ scene · M mute · C crt · F fullscreen</span>
   <nav>
@@ -65,7 +69,19 @@ try {
 addEventListener('error', (e) => { $('err').style.display = 'block'; $('err').textContent += (e.message || e) + '\n'; });
 addEventListener('unhandledrejection', (e) => { $('err').style.display = 'block'; $('err').textContent += (e.reason?.message || e.reason) + '\n'; });
 if (q.has('autostart')) start();
-$('tube').addEventListener('click', () => { if (!started) start(); else player.pause(); });
+// Touch and pen: a tap anywhere on the stage changes scene (left third = back, the rest = next).
+// Mouse: a click on the screen pauses, as before. Click only fires for taps, never for swipes.
+let ptr = 'mouse';
+addEventListener('pointerdown', (e) => { ptr = e.pointerType || 'mouse'; }, true);
+if (matchMedia('(pointer: coarse)').matches) { $('go').textContent = 'TAP TO RUN'; $('hint').innerHTML = 'TAP RIGHT: NEXT SCENE · TAP LEFT: BACK<br>TURN YOUR SOUND ON'; }
+$('stage').addEventListener('click', (e) => {
+  if (!started) return void start();
+  if (ptr === 'mouse') { if (e.target.closest('#tube')) player.pause(); return; }
+  player.seekScene(e.clientX < innerWidth / 3 ? -1 : 1);
+});
+const btn = (id, fn) => $(id).addEventListener('click', () => { if (!started) start(); else fn(); });
+btn('prev', () => player.seekScene(-1)); btn('next', () => player.seekScene(1));
+btn('pp', () => player.pause()); btn('snd', () => player.mute(!player.muted));
 addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (!started) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); start(); } return; }

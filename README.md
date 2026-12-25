@@ -26,6 +26,9 @@ noise drums). All tunes are public-domain melodies or originals. No images, no s
 dependencies, no build step.
 
 Keys: `SPACE` pause · `←` `→` previous/next scene · `M` mute · `C` CRT overlay · `F` fullscreen.
+
+Touch (phones and tablets): tap the screen to go to the next scene, tap the left third to go back.
+The `◀◀ ▮▮ ▶▶ ♪` buttons in the bottom bar do previous, pause, next and mute on any device.
 Other demos made with the same generator: add `?demo=demos/halloween.json` (or `newyear`,
 `valentine`, `birthday`, `july4`, `hello`).
 
