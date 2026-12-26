@@ -44,11 +44,17 @@ function parseArgs(argv) {
   const pos = [], flags = {};
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a.startsWith('--')) { const k = a.slice(2); if (i + 1 < argv.length && !argv[i + 1].startsWith('--')) flags[k] = argv[++i]; else flags[k] = true; } else pos.push(a);
+    if (a.startsWith('--') && a.length > 2) { // --flag, --key value, --key=value; a value may itself start with "--"
+      const eq = a.indexOf('='), k = eq < 0 ? a.slice(2) : a.slice(2, eq);
+      if (eq >= 0) flags[k] = a.slice(eq + 1); else if (BOOL_FLAGS.has(k) || i + 1 >= argv.length) flags[k] = true; else flags[k] = argv[++i];
+    } else pos.push(a);
   }
   return { pos, flags };
 }
 const die = (msg) => { console.error(msg); process.exit(1); };
+const BOOL_FLAGS = new Set(['json', 'md', 'force', 'params', 'help']);
+const int = (v, name, min, max = 1e9) => { const n = Number(v); if (v === true || !Number.isInteger(n) || n < min || n > max) die(`error: --${name} must be a whole number from ${min} to ${max}`); return n; };
+const num = (v, name) => { const n = Number(v); if (v === true || !Number.isFinite(n)) die(`error: --${name} must be a number`); return n; };
 function loadSpec(file) {
   if (!file) die('error: missing <demo.json>\n\n' + HELP);
   let txt; try { txt = fs.readFileSync(file, 'utf8'); } catch { die(`error: cannot read ${file}`); }
@@ -87,7 +93,7 @@ const fmtT = (sec) => `${Math.floor(sec / 60)}:${(sec % 60).toFixed(1).padStart(
 const cmds = {
   new({ pos, flags }) {
     const holiday = pos[0]; if (!holiday) die('error: which holiday?  ' + Object.keys(THEMES).join(' | '));
-    let spec; try { spec = makeDemo(holiday, { title: flags.title, message: flags.message, author: flags.author, subtitle: flags.subtitle, seed: flags.seed !== undefined ? parseInt(flags.seed, 10) : undefined, greetings: typeof flags.greetings === 'string' ? flags.greetings.split(',').map((s) => s.trim()).filter(Boolean) : undefined }); } catch (e) { die('error: ' + e.message); }
+    let spec; try { spec = makeDemo(holiday, { title: flags.title, message: flags.message, author: flags.author, subtitle: flags.subtitle, seed: flags.seed !== undefined ? int(flags.seed, 'seed', -2147483648, 2147483647) : undefined, greetings: typeof flags.greetings === 'string' ? flags.greetings.split(',').map((s) => s.trim()).filter(Boolean) : undefined }); } catch (e) { die('error: ' + e.message); }
     const out = flags.out || `demos/${holiday}.json`;
     if (fs.existsSync(out) && !flags.force) die(`error: ${out} exists (use --force to overwrite, or --out another.json)`);
     writeOut(out, JSON.stringify(spec, null, 2) + '\n');
@@ -112,17 +118,18 @@ const cmds = {
   },
   render({ pos, flags }) {
     const d = loadDemo(pos[0]); let frame = 0;
-    if (flags.frame !== undefined) frame = parseInt(flags.frame, 10);
-    else if (flags.at !== undefined) frame = Math.round(parseFloat(flags.at) * FPS);
-    else if (flags.scene !== undefined) { const [n, off] = String(flags.scene).split('+'); const sc = d.scene(n) || d.scenes[parseInt(n, 10)]; if (!sc) die(`error: no scene "${n}". Scenes: ${d.scenes.map((s) => s.name).join(', ')}`); frame = sc.start + Math.round(parseFloat(off ?? sc.seconds / 2) * FPS); }
-    const k = parseInt(flags.scale || '2', 10), out = flags.out || 'out/frame.png';
+    if (flags.frame !== undefined) frame = int(flags.frame, 'frame', 0);
+    else if (flags.at !== undefined) frame = Math.round(num(flags.at, 'at') * FPS);
+    else if (flags.scene !== undefined) { const [n, off] = String(flags.scene).split('+'); const sc = d.scene(n) || d.scenes[parseInt(n, 10)]; if (!sc) die(`error: no scene "${n}". Scenes: ${d.scenes.map((s) => s.name).join(', ')}`); frame = sc.start + Math.round(num(off ?? sc.seconds / 2, 'scene NAME+SECONDS') * FPS); }
+    const k = int(flags.scale ?? 2, 'scale', 1, 16), out = flags.out || 'out/frame.png';
     writeOut(out, png(scaleUp(frameRGBA(d, frame), BW, BH, k), BW * k, BH * k));
     console.log(`wrote ${out}  frame ${frame} (${fmtT(frame / FPS)}, scene "${d.sceneAt(frame).name}")`);
   },
   contact({ pos, flags }) {
-    const d = loadDemo(pos[0]), per = parseInt(flags.per || '3', 10), cols = parseInt(flags.cols || '4', 10), shots = [];
+    const d = loadDemo(pos[0]), per = int(flags.per ?? 3, 'per', 1, 50), cols = int(flags.cols ?? 4, 'cols', 1, 20), shots = [];
     const only = flags.scene ? String(flags.scene).split(',') : null;
     for (const sc of d.scenes) { if (only && !only.includes(sc.name)) continue; for (let i = 0; i < per; i++) { const f = sc.start + Math.floor((sc.len * (i + 0.5)) / per); shots.push([f, `${sc.name} ${fmtT(f / FPS)}`]); } }
+    if (!shots.length) die(`error: no scenes match --scene ${flags.scene}. Scenes: ${d.scenes.map((s) => s.name).join(', ')}`);
     const rows = Math.ceil(shots.length / cols), sheet = new Uint8Array(BW * cols * BH * rows * 4), s32 = new Uint32Array(sheet.buffer);
     shots.forEach(([f, label], i) => { const t = new Uint32Array(frameRGBA(d, f, label).buffer), ox = (i % cols) * BW, oy = Math.floor(i / cols) * BH; for (let y = 0; y < BH; y++) s32.set(t.subarray(y * BW, (y + 1) * BW), (oy + y) * BW * cols + ox); });
     const out = flags.out || 'out/contact.png'; writeOut(out, png(sheet, BW * cols, BH * rows));
@@ -150,11 +157,14 @@ const cmds = {
   },
   sprites() { console.log(Object.keys(SPR).join('\n')); },
   serve({ flags }) {
-    const port = parseInt(flags.port || '6464', 10), types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml' };
+    const port = int(flags.port ?? 6464, 'port', 1, 65535), types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml' };
     http.createServer((req, res) => {
-      let p = decodeURIComponent(new URL(req.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
+      let p; try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end('bad request'); return; }
+      // No NUL bytes, no dotfiles (.git, .github, .env), nothing outside the project root.
+      if (p.includes('\0') || p.split(/[\\/]/).some((seg) => seg.startsWith('.'))) { res.writeHead(403).end('forbidden'); return; }
+      if (p.endsWith('/')) p += 'index.html';
       const file = path.join(ROOT, path.normalize(p));
-      if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+      if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403).end('forbidden'); return; }
       fs.readFile(file, (err, data) => { if (err) { res.writeHead(404).end('not found'); return; } res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' }).end(data); });
     }).listen(port, '127.0.0.1', () => console.log(`player  http://localhost:${port}/\nstudio  http://localhost:${port}/studio.html\n(ctrl-c to stop)`));
   },
@@ -163,7 +173,9 @@ const cmds = {
     fs.mkdirSync(path.join(out, 'engine'), { recursive: true });
     for (const f of fs.readdirSync(path.join(ROOT, 'engine'))) fs.copyFileSync(path.join(ROOT, 'engine', f), path.join(out, 'engine', f));
     fs.writeFileSync(path.join(out, 'demo.json'), JSON.stringify(d.spec, null, 2) + '\n');
-    fs.writeFileSync(path.join(out, 'index.html'), fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace("'demos/xmas.json'", "'demo.json'").replace(/<nav[\s\S]*?<\/nav>/, ''));
+    fs.writeFileSync(path.join(out, 'index.html'), fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace("'demos/xmas.json'", "'demo.json'").replace(/<nav[\s\S]*?<\/nav>/, '')
+      .replace(/^<meta (property="og:|name="twitter:)[^\n]*\n/gm, '').replace(/^<link rel="manifest"[^\n]*\n/m, '')); // those point at the original site
+    fs.mkdirSync(path.join(out, 'docs'), { recursive: true }); fs.copyFileSync(path.join(ROOT, 'docs', 'icon.png'), path.join(out, 'docs', 'icon.png'));
     fs.writeFileSync(path.join(out, '.nojekyll'), '');
     console.log(`exported "${d.title}" to ${out}/  — any static host works (GitHub Pages: push this folder)`);
   },

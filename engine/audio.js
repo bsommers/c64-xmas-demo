@@ -11,23 +11,25 @@ export class Sid {
     const n = this.ctx.sampleRate, buf = this.ctx.createBuffer(1, n, n), d = buf.getChannelData(0);
     let x = 22222; for (let i = 0; i < n; i++) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; d[i] = ((x >>> 0) / 2147483648) - 1; }
     this.noise = buf;
-    this.seek(at);
+    this.ctx.onstatechange = () => this.onState?.(this.ctx?.state);
+    this._chain(); this.seek(at);
     this.timer = setInterval(() => this._tick(), 60);
     try { await this.ctx.resume(); } catch { /* autoplay policy: resumes on next gesture */ }
   }
-  _chain() {
+  _chain() { // built once; seek() only swaps the input gain so old voices are cut off
     const c = this.ctx;
-    if (this.out) { try { this.out.disconnect(); this.fx.disconnect(); } catch { /* */ } }
-    this.out = c.createGain(); this.out.gain.value = this.muted ? 0 : this.volume * 0.5;
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7500;
     const comp = c.createDynamicsCompressor();
     const delay = c.createDelay(1); delay.delayTime.value = 0.23; const fb = c.createGain(); fb.gain.value = 0.28; const wet = c.createGain(); wet.gain.value = 0.22;
     this.fx = lp;
-    this.out.connect(lp); lp.connect(comp); lp.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(comp); comp.connect(c.destination);
+    lp.connect(comp); lp.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(comp); comp.connect(c.destination);
   }
-  time() { return this.ctx ? this.ctx.currentTime - this.base : 0; }
+  // Never reports earlier than the last seek target (the 60ms scheduling lead is hidden).
+  time() { return this.ctx ? Math.max(this.at0, this.ctx.currentTime - this.base) : 0; }
   seek(at) {
-    this._chain();
+    if (this.out) { try { this.out.disconnect(); } catch { /* */ } }
+    this.out = this.ctx.createGain(); this.out.gain.value = this.muted ? 0 : this.volume * 0.5; this.out.connect(this.fx);
+    this.at0 = at;
     const m = this.music; this.base = this.ctx.currentTime + 0.06 - at;
     if (!m.events.length) return;
     const local = ((at % m.dur) + m.dur) % m.dur; this.loop = Math.floor(at / m.dur);
@@ -37,7 +39,7 @@ export class Sid {
   pause() { return this.ctx.suspend(); }
   resume() { return this.ctx.resume(); }
   mute(on) { this.muted = on; if (this.out) this.out.gain.value = on ? 0 : this.volume * 0.5; }
-  close() { clearInterval(this.timer); try { this.ctx.close(); } catch { /* */ } this.ctx = null; }
+  close() { clearInterval(this.timer); if (!this.ctx) return; this.ctx.onstatechange = null; try { this.ctx.close(); } catch { /* */ } this.ctx = null; }
   _tick() {
     const m = this.music; if (!this.ctx || !m.events.length || this.ctx.state !== 'running') return;
     const until = this.time() + (document.hidden ? 2.5 : 0.35);

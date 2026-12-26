@@ -24,7 +24,11 @@ const toks = (s) => String(s || '').split(/[\s|]+/).filter(Boolean).map((t) => {
 // → { title, dur (seconds), bpm, events: [{t, d, v, n | ns | k}] }   v: 0 lead, 1 arp, 2 bass, 3 drums
 export function compileSong(song) {
   if (!song || typeof song !== 'object') throw new Error('song must be an object');
-  if (!(song.bpm > 0)) throw new Error('song.bpm must be a positive number');
+  if (!(typeof song.bpm === 'number' && song.bpm >= 20 && song.bpm <= 999)) throw new Error('song.bpm must be a number from 20 to 999');
+  for (const k of ['step', 'bar', 'repeat']) if (song[k] !== undefined && !(Number.isInteger(song[k]) && song[k] >= 1 && song[k] <= 64)) throw new Error(`song.${k} must be an integer from 1 to 64`);
+  for (const k of ['transpose', 'pickup']) if (song[k] !== undefined && !(Number.isInteger(song[k]) && Math.abs(song[k]) <= 48)) throw new Error(`song.${k} must be an integer from -48 to 48`);
+  for (const k of ['melody', 'chords']) if (song[k] !== undefined && typeof song[k] !== 'string') throw new Error(`song.${k} must be a string`);
+  if (song.style !== undefined && (!song.style || typeof song.style !== 'object')) throw new Error('song.style must be an object');
   const spb = song.step || 2, bar = song.bar || 8, st = 60 / song.bpm / spb, tr = song.transpose || 0, pick = song.pickup || 0;
   const style = { lead: 'pulse', arp: 'on', bass: 'root5', drums: 'four', ...(song.style || {}) };
   if (!LEAD_WAVES.includes(style.lead)) throw new Error(`style.lead "${style.lead}" must be one of ${LEAD_WAVES.join(', ')}`);
@@ -34,7 +38,7 @@ export function compileSong(song) {
   const ev = [];
   let pos = 0;
   for (const t of toks(song.melody)) {
-    const len = t.len ?? 1; if (!(len > 0)) throw new Error(`bad note length in "${t.raw}"`);
+    const len = t.len ?? 1; if (!(len > 0 && len <= 256)) throw new Error(`bad note length in "${t.raw}"`);
     if (t.n !== 'R' && t.n !== '-') {
       const n = noteNum(t.n); if (n === null) throw new Error(`bad melody note "${t.raw}" (expected e.g. C4, F#5:2, Bb3:4 or R:2)`);
       ev.push({ t: pos * st, d: len * st * 0.92, v: 0, n: n + tr, w: style.lead });
@@ -43,7 +47,7 @@ export function compileSong(song) {
   }
   let cpos = 0;
   for (const t of toks(song.chords)) {
-    const len = t.len ?? bar; if (!(len > 0)) throw new Error(`bad chord length in "${t.raw}"`);
+    const len = t.len ?? bar; if (!(len > 0 && len <= 256)) throw new Error(`bad chord length in "${t.raw}"`);
     if (t.n !== 'R' && t.n !== '-') {
       const ch = parseChord(t.n); if (!ch) throw new Error(`bad chord "${t.raw}" (expected e.g. C, Am, G7, Dm7, Bdim)`);
       const root = 36 + (ch.pc > 7 ? ch.pc - 12 : ch.pc) + (tr % 12 === 0 ? 0 : tr), ns = ch.iv.map((i) => 60 + ch.pc + i + (tr % 12 === 0 ? 0 : tr));
@@ -59,6 +63,7 @@ export function compileSong(song) {
     cpos += len;
   }
   const total = Math.max(pos, cpos);
+  if (total > 8192) throw new Error('song is too long (more than 8192 steps)');
   if (style.drums !== 'none') for (let s = pick; s < total; s++) {
     const inBar = (s - pick) % bar, onBeat = inBar % spb === 0, beat = inBar / spb, t = s * st;
     const hit = (k) => ev.push({ t, d: 0.1, v: 3, k });
@@ -80,11 +85,11 @@ const mod = (a, n) => ((a % n) + n) % n;
 //   { id: "my-tune", bpm, melody, ... }  an inline song
 //   { rest: 5 }                          silence, in seconds
 export function resolveEntry(e) {
-  if (typeof e === 'string') { if (!SONGS[e]) throw new Error(`unknown song "${e}". Built-in songs: ${Object.keys(SONGS).join(', ')}`); return { id: e, song: SONGS[e] }; }
+  if (typeof e === 'string') { if (!Object.hasOwn(SONGS, e)) throw new Error(`unknown song "${e}". Built-in songs: ${Object.keys(SONGS).join(', ')}`); return { id: e, song: SONGS[e] }; }
   if (e && typeof e === 'object') {
-    if (typeof e.rest === 'number') return { rest: e.rest };
+    if (e.rest !== undefined) { if (!(typeof e.rest === 'number' && e.rest >= 0 && e.rest <= 3600)) throw new Error('rest must be a number of seconds from 0 to 3600'); return { rest: e.rest }; }
     if (typeof e.song === 'string') {
-      if (!SONGS[e.song]) throw new Error(`unknown song "${e.song}". Built-in songs: ${Object.keys(SONGS).join(', ')}`);
+      if (!Object.hasOwn(SONGS, e.song)) throw new Error(`unknown song "${e.song}". Built-in songs: ${Object.keys(SONGS).join(', ')}`);
       const { song, id, ...over } = e;
       return { id: id || song, song: { ...SONGS[song], ...over, style: { ...SONGS[song].style, ...(over.style || {}) } } };
     }
@@ -96,9 +101,14 @@ export function resolveEntry(e) {
 // Seconds for "song:<id>" durations. Looks in the playlist first (so overrides count), then the song book.
 export function songDuration(id, playlist = []) {
   for (const e of playlist) { try { const r = resolveEntry(e); if (r.id === id) return compileSong(r.song).dur; } catch { /* reported by validate */ } }
-  if (SONGS[id]) return compileSong(SONGS[id]).dur;
+  if (Object.hasOwn(SONGS, id)) return compileSong(SONGS[id]).dur;
   return null;
 }
+
+// Envelope decay tables built by repeated multiplication, so levels are bit-identical on every
+// JS engine (Math.pow is not guaranteed to be).
+const powTab = (b) => { const t = new Float64Array(64); t[0] = 1; for (let i = 1; i < 64; i++) t[i] = t[i - 1] * b; return t; };
+const P72 = powTab(0.72), P86 = powTab(0.86), P70 = powTab(0.7), decay = (t, n) => (n < 64 ? t[n] : 0);
 
 // → { dur, frames, events, segs: [{id,title,t0,t1,bpm}], lv: [4 x Float32Array], beat: Float32Array }
 export function compilePlaylist(playlist = [], fps = 50) {
@@ -115,7 +125,7 @@ export function compilePlaylist(playlist = [], fps = 50) {
   for (const e of events) {
     const f0 = Math.floor(e.t * fps), f1 = Math.floor((e.t + e.d) * fps), a = lv[e.v];
     for (let f = f0; f < Math.min(frames, f1 + 10); f++) {
-      const v = e.v === 3 ? Math.pow(0.72, f - f0) * (e.k === 'hat' ? 0.5 : 1) : f <= f1 ? Math.max(0.5, Math.pow(0.86, f - f0)) : 0.5 * Math.pow(0.7, f - f1);
+      const v = e.v === 3 ? decay(P72, f - f0) * (e.k === 'hat' ? 0.5 : 1) : f <= f1 ? Math.max(0.5, decay(P86, f - f0)) : 0.5 * decay(P70, f - f1);
       if (v > a[f]) a[f] = v;
     }
   }

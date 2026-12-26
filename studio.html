@@ -95,7 +95,7 @@ function apply() {
   const demo = player.load(spec, { keepTime: true });
   status.className = 'ok'; status.textContent = `OK — ${demo.scenes.length} scenes, ${fmt(demo.seconds)}` + (v.warnings.length ? '\n' + v.warnings.map((w) => 'warning: ' + w).join('\n') : '');
   $('scenes').replaceChildren(...demo.scenes.map((sc) => el('button', { textContent: sc.name, onclick: () => player.seek(sc.start / FPS + 0.001) }))); [...$('scenes').children].forEach((b, i) => { b.dataset.i = i; });
-  localStorage.setItem('c64demo.studio', src.value);
+  try { localStorage.setItem('c64demo.studio', src.value); } catch { /* storage blocked or full: keep working */ }
   return true;
 }
 let timer; src.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(apply, 350); });
@@ -136,7 +136,7 @@ PALETTE.forEach((_, i) => $('pal').append(el('span', { title: names[i] }, sw(i),
 for (const k in RAMPS) $('ramps').append(el('div', {}, ...RAMPS[k].map(sw), ' ' + k));
 $('songs').textContent = Object.keys(SONGS).join(' · ');
 
-const saved = localStorage.getItem('c64demo.studio');
+let saved = null; try { saved = localStorage.getItem('c64demo.studio'); } catch { /* storage blocked */ }
 if (saved) { src.value = saved; if (!apply()) status.textContent += '\n(restored from autosave)'; } else setSpec(makeDemo('christmas', { seed: 1986 }));
 </script>
 </body>

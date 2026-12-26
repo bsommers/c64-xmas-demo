@@ -3,7 +3,6 @@
 // Rendering is a pure function of (spec, frame): same input → same pixels, always.
 import { FPS, applyFade, hash, rnd, strHash } from './core.js';
 import { FX } from './effects.js';
-import { SPR } from './sprites.js';
 import { validate, resolveParams, resolveColor, sceneSeconds } from './spec.js';
 import { compilePlaylist } from './music.js';
 
@@ -12,7 +11,7 @@ export class Demo {
     const v = validate(spec);
     if (v.errors.length) { const e = new Error('Invalid demo:\n  ' + v.errors.join('\n  ')); e.errors = v.errors; throw e; }
     this.spec = spec; this.warnings = v.warnings; this.seed = spec.seed | 0; this.title = spec.title || 'untitled';
-    if (spec.sprites) for (const k in spec.sprites) SPR[k] = spec.sprites[k];
+    this.sprites = spec.sprites || null; // per-demo, never written into the shared sprite table
     const playlist = spec.music?.playlist ?? [];
     this.music = compilePlaylist(playlist, FPS);
     let t = 0;
@@ -43,7 +42,7 @@ export class Demo {
     const gf = ((Math.floor(frame) % this.frames) + this.frames) % this.frames, sc = this.sceneAt(gf), f = gf - sc.start, m = this.music;
     const mf = m.events.length ? gf % m.frames : -1, ph = mf >= 0 ? m.beat[mf] : (gf % 25) / 25;
     const c = {
-      f, t: f / FPS, len: sc.len, gf, seed: this.seed, r: null,
+      f, t: f / FPS, len: sc.len, gf, seed: this.seed, r: null, spr: this.sprites,
       kick: ph < 0 ? 0 : (1 - ph) * (1 - ph), lv: mf >= 0 ? [m.lv[0][mf], m.lv[1][mf], m.lv[2][mf], m.lv[3][mf]] : [0, 0, 0, 0],
     };
     s.clear(sc.bg); s.setBorder(sc.border);

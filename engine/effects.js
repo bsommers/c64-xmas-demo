@@ -10,16 +10,28 @@ import { W, H, BH, BY, TAU, sin, cos, mod, clamp, BAYER, hash, rnd } from './cor
 import { SPR } from './sprites.js';
 
 export const FX = {};
-const N = (d, doc) => ({ t: 'num', d, doc });
-const C = (d, doc) => ({ t: 'color', d, doc });
+const N = (d, doc, min = -1e4, max = 1e4) => ({ t: 'num', d, doc, min, max });
+// A colour param accepts "none" (transparent) only when its default is none or it says so.
+const C = (d, doc, none = d === -1) => ({ t: 'color', d, doc, none });
 const CS = (d, doc) => ({ t: 'colors', d, doc });
 const RS = (d, doc) => ({ t: 'ramps', d, doc });
 const S = (d, doc) => ({ t: 'str', d, doc });
 const B = (d, doc) => ({ t: 'bool', d, doc });
 const E = (d, opts, doc) => ({ t: 'enum', d, opts, doc });
-const A = (d, doc) => ({ t: 'any', d, doc });
-function fx(name, group, doc, params, draw) { FX[name] = { name, group, doc, params, draw }; }
-const spr = (name) => SPR[name] || SPR.star;
+const A = (d, doc, check) => ({ t: 'any', d, doc, check });
+const isStrs = (v) => Array.isArray(v) && v.length > 0 && v.length <= 64 && v.every((x) => typeof x === 'string');
+const strList = (v) => (isStrs(v) ? null : 'expected a non-empty list of strings');
+const strOrList = (v) => (typeof v === 'string' || isStrs(v) ? null : 'expected a string or a list of strings');
+const xPos = (v) => (v === 'center' || (typeof v === 'number' && Number.isFinite(v)) ? null : 'expected "center" or a number');
+// Limits for parameters that drive loop counts or step sizes, by name (measured with the fuzz test:
+// values outside these hang or crawl). A range given directly to N() wins.
+const LIMITS = { cell: [1, 64], count: [0, 5000], scale: [1, 32], spacing: [4, 1e4], slot: [8, 1e4], minH: [1, 400], maxH: [1, 400], strands: [0, 16], sparks: [0, 500], reindeer: [0, 12], cars: [0, 20], bars: [1, 64] };
+function fx(name, group, doc, params, draw) {
+  for (const k in params) { const d = params[k]; if (d.t === 'num' && d.min === -1e4 && d.max === 1e4 && LIMITS[k]) [d.min, d.max] = LIMITS[k]; }
+  FX[name] = { name, group, doc, params, draw };
+}
+// Sprite lookup: the demo's own sprites (c.spr) first, then the built-in table.
+const spr = (c, name) => (c.spr && Object.hasOwn(c.spr, name) ? c.spr[name] : Object.hasOwn(SPR, name) ? SPR[name] : SPR.star);
 
 // ───────────────────────── backgrounds ─────────────────────────
 fx('fill', 'background', 'Fill a horizontal band of the screen with one colour.',
@@ -30,7 +42,7 @@ fx('sky', 'background', 'Dithered vertical colour gradient (night skies, sunsets
   { colors: CS([0, 6, 14], 'gradient colours, top to bottom'), y0: N(0, 'top'), y1: N(200, 'bottom') },
   (s, p) => {
     const n = p.colors.length - 1, h = p.y1 - p.y0;
-    for (let y = Math.max(0, p.y0); y < Math.min(H, p.y1); y++) {
+    for (let y = Math.max(0, Math.floor(p.y0)); y < Math.min(H, p.y1); y++) {
       if (n < 1) { s.hline(0, W - 1, y, p.colors[0]); continue; }
       const v = ((y - p.y0) / h) * n, i = Math.min(n - 1, Math.floor(v)), lvl = Math.floor((v - i) * 17);
       for (let x = 0; x < W; x++) s.px[y * W + x] = BAYER[(y & 3) * 4 + (x & 3)] < lvl ? p.colors[i + 1] : p.colors[i];
@@ -131,7 +143,7 @@ fx('rotozoom', 'background', 'Rotating, zooming tiled texture (checker, candy st
   { texture: S('checker', 'checker | candy | rings | <sprite name>'), colors: CS([2, 1], 'texture colours (sprite textures use colors[0] as background)'), speed: N(1, 'speed'), cell: N(2, 'pixel block size'), y0: N(0, 'top'), y1: N(200, 'bottom') },
   (s, p, c) => {
     const a = c.f * 0.02 * p.speed, z = 1.3 + sin(c.f * 0.027 * p.speed) * 0.8, ca = cos(a) * z, sa = sin(a) * z, n = p.colors.length;
-    const tex = SPRTEX.includes(p.texture) ? null : spr(p.texture);
+    const tex = SPRTEX.includes(p.texture) ? null : spr(c, p.texture);
     for (let y = p.y0; y < p.y1; y += p.cell) for (let x = 0; x < W; x += p.cell) {
       const dx = x - 160, dy = y - (p.y0 + p.y1) / 2, u = dx * ca - dy * sa + c.f * p.speed, v = dx * sa + dy * ca + c.f * 0.5;
       let col;
@@ -292,7 +304,7 @@ fx('room', 'scenery', 'A cosy interior: wallpapered wall, wainscot and floorboar
   });
 
 fx('window', 'scenery', 'A window looking out on a snowy night, with curtains.',
-  { x: N(150, 'left'), y: N(30, 'top'), w: N(60, 'width'), h: N(60, 'height'), frame: C(8, 'frame colour'), curtain: C(2, 'curtain colour, none to disable'), snow: B(true, 'falling snow outside') },
+  { x: N(150, 'left'), y: N(30, 'top'), w: N(60, 'width'), h: N(60, 'height'), frame: C(8, 'frame colour'), curtain: C(2, 'curtain colour, none to disable', true), snow: B(true, 'falling snow outside') },
   (s, p, c) => {
     const { x, y, w, h } = p;
     s.rect(x - 3, y - 3, w + 6, h + 6, p.frame); s.rect(x, y, w, h, 0); s.dither(x, y + h / 2, w, h / 2, 6, 8);
@@ -430,7 +442,7 @@ fx('train', 'characters', 'A toy steam train chugging across, wagons loaded with
 
 fx('sprite', 'characters', 'One sprite from the library, optionally drifting and bobbing.',
   { sprite: S('gift', 'sprite name'), x: N(156, 'x'), y: N(96, 'y'), scale: N(2, 'pixel scale'), dx: N(0, 'px/frame horizontal drift (wraps)'), bob: N(0, 'bob height'), bobSpeed: N(0.1, 'bob speed'), flip: B(false, 'mirror') },
-  (s, p, c) => s.sprite(spr(p.sprite), mod(p.x + c.f * p.dx + 40, W + 80) - 40, p.y + sin(c.f * p.bobSpeed) * p.bob, { scale: p.scale, flip: p.flip }));
+  (s, p, c) => s.sprite(spr(c, p.sprite), mod(p.x + c.f * p.dx + 40, W + 80) - 40, p.y + sin(c.f * p.bobSpeed) * p.bob, { scale: p.scale, flip: p.flip }));
 
 // ───────────────────────── particles & demo effects ─────────────────────────
 fx('particles', 'effects', 'Weather and confetti: snow, rain, confetti, leaves, embers — or any sprite / font glyph.',
@@ -448,7 +460,7 @@ fx('particles', 'effects', 'Weather and confetti: snow, rain, confetti, leaves, 
       else if (sh === 'leaves') { s.rect(x, y, 3, 2, p.colors[i % n]); s.pset(x + ((c.f >> 3) + i) % 3, y - 1, p.colors[i % n]); }
       else if (sh === 'embers') { if (rnd(i, c.f >> 2) > 0.3) s.pset(x, y, p.colors[i % n]); }
       else if (glyph) s.text(sh, x, y, p.colors[i % n], { scale: p.scale });
-      else s.sprite(spr(sh), x, y, { scale: p.scale, flip: sh === 'bat' && ((c.f >> 3) + i) & 1 ? true : false });
+      else s.sprite(spr(c, sh), x, y, { scale: p.scale, flip: sh === 'bat' && ((c.f >> 3) + i) & 1 ? true : false });
     }
   });
 
@@ -457,7 +469,7 @@ fx('snow', 'effects', 'Falling snow — a shortcut for particles with shape "sno
   (s, p, c) => FX.particles.draw(s, { ...p, shape: 'snow', sway: 6, dir: 'down', scale: 1 }, c));
 
 fx('fireworks', 'effects', 'Rockets that climb and burst into coloured sparks.',
-  { period: N(35, 'frames between launches'), colors: CS([2, 7, 13, 3, 10, 14, 1], 'burst colours'), y0: N(20, 'highest burst'), y1: N(100, 'lowest burst'), sparks: N(40, 'sparks per burst'), launchY: N(170, 'launch height') },
+  { period: N(35, 'frames between launches', 1, 1e4), colors: CS([2, 7, 13, 3, 10, 14, 1], 'burst colours'), y0: N(20, 'highest burst'), y1: N(100, 'lowest burst'), sparks: N(40, 'sparks per burst'), launchY: N(170, 'launch height') },
   (s, p, c) => {
     const rise = 28, life = 70;
     for (let k = Math.floor((c.f - rise - life) / p.period); k <= Math.floor(c.f / p.period); k++) {
@@ -517,10 +529,10 @@ fx('wire3d', 'effects', 'A spinning 3D wireframe object.',
   });
 
 fx('bobs', 'effects', 'A snake of sprites weaving along a Lissajous curve.',
-  { sprites: A(['gift', 'bell', 'star'], 'list of sprite names, cycled'), count: N(8, 'number of bobs'), x: N(156, 'centre x'), y: N(92, 'centre y'), ax: N(120, 'horizontal reach'), ay: N(60, 'vertical reach'), sx: N(0.031, 'x speed'), sy: N(0.043, 'y speed'), gap: N(0.3, 'spacing between bobs'), scale: N(2, 'sprite scale') },
+  { sprites: A(['gift', 'bell', 'star'], 'list of sprite names, cycled', strList), count: N(8, 'number of bobs'), x: N(156, 'centre x'), y: N(92, 'centre y'), ax: N(120, 'horizontal reach'), ay: N(60, 'vertical reach'), sx: N(0.031, 'x speed'), sy: N(0.043, 'y speed'), gap: N(0.3, 'spacing between bobs'), scale: N(2, 'sprite scale') },
   (s, p, c) => {
     const list = Array.isArray(p.sprites) ? p.sprites : [p.sprites];
-    for (let i = p.count - 1; i >= 0; i--) s.sprite(spr(list[i % list.length]), p.x - 4 * p.scale + sin(c.f * p.sx + i * p.gap) * p.ax, p.y - 4 * p.scale + sin(c.f * p.sy + i * p.gap * 1.37) * p.ay, { scale: p.scale });
+    for (let i = p.count - 1; i >= 0; i--) s.sprite(spr(c, list[i % list.length]), p.x - 4 * p.scale + sin(c.f * p.sx + i * p.gap) * p.ax, p.y - 4 * p.scale + sin(c.f * p.sy + i * p.gap * 1.37) * p.ay, { scale: p.scale });
   });
 
 fx('equalizer', 'effects', 'VU bars driven by the music voices.',
@@ -548,7 +560,7 @@ fx('scroller', 'text', 'The scrolltext. Optional sine wave (DYCP-style), raster-
   });
 
 fx('text', 'text', 'Static or animated text / logo: big scale, raster colours, swing, beat bounce, typewriter.',
-  { text: A('HELLO', 'string, or list of lines'), x: A('center', '"center" or left x'), y: N(90, 'top y'), scale: N(1, 'font scale'), color: C(1, 'colour'), ramp: CS(null, 'per-scanline colour ramp'), cycle: N(0, 'ramp cycling speed'), shadow: C(-1, 'drop shadow colour'), swing: N(0, 'horizontal sine swing px'), bounce: N(0, 'px jump on each beat'), wobble: N(0, 'per-letter sine wobble px'), type: N(0, 'typewriter speed chars/sec (0 = off)'), blink: N(0, 'blink period in frames (0 = off)'), lineGap: N(3, 'px between lines') },
+  { text: A('HELLO', 'string, or list of lines', strOrList), x: A('center', '"center" or left x', xPos), y: N(90, 'top y'), scale: N(1, 'font scale'), color: C(1, 'colour'), ramp: CS(null, 'per-scanline colour ramp'), cycle: N(0, 'ramp cycling speed'), shadow: C(-1, 'drop shadow colour'), swing: N(0, 'horizontal sine swing px'), bounce: N(0, 'px jump on each beat'), wobble: N(0, 'per-letter sine wobble px'), type: N(0, 'typewriter speed chars/sec (0 = off)'), blink: N(0, 'blink period in frames (0 = off)'), lineGap: N(3, 'px between lines') },
   (s, p, c) => {
     if (p.blink && Math.floor(c.f / p.blink) & 1) return;
     const lines = Array.isArray(p.text) ? p.text.map(String) : String(p.text).split('\n');
@@ -566,7 +578,7 @@ fx('text', 'text', 'Static or animated text / logo: big scale, raster colours, s
   });
 
 fx('bootScreen', 'text', 'A fake 8-bit home computer boot/LOAD screen. Lines starting with ">" are typed by a ghost hand.',
-  { lines: A(['', '    **** RETRO 64 DEMO SYSTEM V2 ****', '', ' 64K RAM SYSTEM  38911 BYTES OF CHEER', '', 'READY.', '>LOAD"DEMO",8,1', '', 'SEARCHING FOR DEMO', 'LOADING', 'READY.', '>RUN'], 'screen lines'), cps: N(12, 'typing speed chars/sec'), bg: C(6, 'background'), color: C(14, 'text colour') },
+  { lines: A(['', '    **** RETRO 64 DEMO SYSTEM V2 ****', '', ' 64K RAM SYSTEM  38911 BYTES OF CHEER', '', 'READY.', '>LOAD"DEMO",8,1', '', 'SEARCHING FOR DEMO', 'LOADING', 'READY.', '>RUN'], 'screen lines', strList), cps: N(12, 'typing speed chars/sec'), bg: C(6, 'background'), color: C(14, 'text colour') },
   (s, p, c) => {
     s.clear(p.bg);
     let t = 0.4, row = 0, cx = 0, cy = 0;
