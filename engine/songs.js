@@ -11,7 +11,7 @@
 //   repeat   play the whole thing N times
 const ost = 'Bb4:2 A4:1 Bb4:1 G4:2 ';
 const ostUp = 'D5:2 C5:1 D5:1 Bb4:2 ';
-const merry = 'G5:2 G5:1 F5:1 Eb5:2 D5:2 D5:1 C5:1 Bb4:2 C5:2 C5:1 D5:1 C5:2 G4:2 G4:1 G4:1 G4:2 ';
+const merry = 'G5:2 G5 G5 F5 Eb5 | D5:2 D5 D5 C5 Bb4 | C5:2 C5 C5 D5 C5 | G4:2 G4 G4 G4:2 | ';
 const run = 'D4 E4 F#4 G4 A4 Bb4 C5 D5 C5:2 Bb4:2 ';
 const king = 'A3 B3 C4 D4 E4 C4 E4:2 | D#4 B3 D#4:2 D4 Bb3 D4:2 | A3 B3 C4 D4 E4 C4 E4 A4 | G4 E4 C4 E4 G4:4 | ';
 const king2 = 'E4 F#4 G#4 A4 B4 G#4 B4:2 | C5 G#4 C5:2 B4 G#4 B4:2 | E4 F#4 G#4 A4 B4 G#4 B4:2 | C5 G#4 C5:2 B4:4 | ';
@@ -22,9 +22,9 @@ export const SONGS = {
     title: 'Deck the Halls', bpm: 132, step: 2, bar: 8, repeat: 2,
     melody: `G4:3 F4 E4:2 D4:2 | C4:2 D4:2 E4:2 C4:2 | D4 E4 F4 D4 E4:3 D4 | C4:2 B3:2 C4:4 |
              G4:3 F4 E4:2 D4:2 | C4:2 D4:2 E4:2 C4:2 | D4 E4 F4 D4 E4:3 D4 | C4:2 B3:2 C4:4 |
-             D4:3 E4 F4:2 D4:2 | E4:3 F4 G4:2 D4:2 | E4 F#4 G4:2 A4 B4 C5:2 | B4:2 A4:2 G4:4 |
+             D4:3 E4 F4:2 D4:2 | E4:3 F4 G4:2 D4:2 | E4 F4 G4:2 A4 B4 C5:2 | B4:2 A4:2 G4:4 |
              G4:3 F4 E4:2 D4:2 | C4:2 D4:2 E4:2 C4:2 | A4 A4 A4 A4 G4:3 F4 | E4:2 D4:2 C4:4`,
-    chords: 'C C G:4 C:4 C:2 G:2 C:4  C C G:4 C:4 C:2 G:2 C:4  G C C:4 D7:4 G  C C F:4 C:4 C:2 G:2 C:4',
+    chords: 'C C G:4 C:4 C:2 G:2 C:4  C C G:4 C:4 C:2 G:2 C:4  G C:4 G:4 C:4 Am:4 D7:4 G:4  C C F:4 C:4 C:2 G:2 C:4',
     style: { lead: 'pulse', arp: 'on', bass: 'root5', drums: 'four' },
   },
   'jingle-bells': {
@@ -33,7 +33,7 @@ export const SONGS = {
              G3:2 E4:2 D4:2 C4:2 | G3:8 | G3:2 E4:2 D4:2 C4:2 | A3:6 A3:2 | A3:2 F4:2 E4:2 D4:2 | G4:2 G4:2 G4:2 G4:2 | A4:2 G4:2 F4:2 D4:2 | C4:4 G4:4 |
              E4:2 E4:2 E4:4 | E4:2 E4:2 E4:4 | E4:2 G4:2 C4:3 D4 | E4:8 | F4:2 F4:2 F4:3 F4 | F4:2 E4:2 E4:2 E4 E4 | E4:2 D4:2 D4:2 E4:2 | D4:4 G4:4 |
              E4:2 E4:2 E4:4 | E4:2 E4:2 E4:4 | E4:2 G4:2 C4:3 D4 | E4:8 | F4:2 F4:2 F4:3 F4 | F4:2 E4:2 E4:2 E4 E4 | G4:2 G4:2 F4:2 D4:2 | C4:8`,
-    chords: 'C C C F F G G C  C C C F F G G C  C C C C F C D7 G  C C C C F C G C',
+    chords: 'C C C F F G G C  C C C F F C G C  C C C C F C D7 G  C C C C F C G C',
     style: { lead: 'pulse', arp: 'on', bass: 'root5', drums: 'sleigh' },
   },
   'silent-night': {
@@ -57,7 +57,7 @@ export const SONGS = {
   'carol-of-the-bells': {
     title: 'Carol of the Bells', bpm: 164, step: 2, bar: 6,
     melody: ost.repeat(8) + ostUp.repeat(4) + merry.repeat(2) + run.repeat(2) + ost.repeat(8) + ostUp.repeat(4) + 'G4:6',
-    chords: 'Gm Gm Gm Gm Gm F Eb Dm  Gm F Eb Dm  Cm Gm Cm Gm Cm Gm Cm Gm  D Gm D Gm  Gm Gm Gm Gm Gm F Eb Dm  Gm F Eb Dm Gm',
+    chords: 'Gm Gm Gm Gm Gm F Eb Dm  Gm F Eb Dm  Cm Gm Cm Gm Cm Gm Cm Gm  D D7:4 Gm:2 D D7:4 Gm:2  Gm Gm Gm Gm Gm F Eb Dm  Gm F Eb Dm Gm',
     style: { lead: 'pulse', arp: 'offbeat', bass: 'drive', drums: 'waltz' },
   },
   'we-wish-you': {
