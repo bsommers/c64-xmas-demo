@@ -1,5 +1,7 @@
 # C64 Christmas Demo + the C64 Demo Maker
 
+[![test](https://github.com/bsommers/c64-xmas-demo/actions/workflows/test.yml/badge.svg)](https://github.com/bsommers/c64-xmas-demo/actions/workflows/test.yml)
+
 A 40-years-late Commodore 64 style Christmas demo — and the toolkit that built it, so you can
 make more for any holiday.
 
@@ -28,7 +30,9 @@ dependencies, no build step.
 Keys: `SPACE` pause · `←` `→` previous/next scene · `M` mute · `C` CRT overlay · `F` fullscreen.
 
 Touch (phones and tablets): tap the screen to go to the next scene, tap the left third to go back.
-The `◀◀ ▮▮ ▶▶ ♪` buttons in the bottom bar do previous, pause, next and mute on any device.
+The buttons under (or beside) the screen do previous, pause, next, mute and fullscreen on any device.
+The layout adapts to portrait and landscape, and the screen stays awake while the demo plays.
+
 Other demos made with the same generator: add `?demo=demos/halloween.json` (or `newyear`,
 `valentine`, `birthday`, `july4`, `hello`).
 
@@ -111,7 +115,9 @@ Run it as `node tools/c64demo.mjs …`, or `npm link` once to get `c64demo` on y
 Rendering is a pure function of `(demo JSON, frame number)` — no hidden state, no `Math.random`,
 quantised trig tables. Any frame can be rendered alone, in any order, in the browser or headless
 in Node, and comes out identical. `npm test` checks every shipped demo against a recorded
-fingerprint (`test/golden.json`).
+fingerprint (`test/golden.json`), and fuzzes every effect parameter across its allowed range.
+`npm run crosscheck` renders the demos under both V8 (Node) and JavaScriptCore (Safari's engine,
+macOS only) and compares them pixel for pixel.
 
 ## Working on it with an AI agent
 

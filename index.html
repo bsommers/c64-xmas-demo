@@ -2,28 +2,60 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>C64 Christmas Demo</title>
 <meta name="description" content="A retro Commodore 64 style Christmas demo: snow, old town, sleigh ride, fireside, SID-style carols. Made with the C64 Demo Maker.">
+<meta name="theme-color" content="#0a0a12">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bsommers.github.io/c64-xmas-demo/">
+<meta property="og:title" content="C64 Christmas Demo">
+<meta property="og:description" content="A retro Commodore 64 style Christmas demo: snow, old town, sleigh ride, fireside and SID-style carols. Tap to run, sound on.">
+<meta property="og:image" content="https://bsommers.github.io/c64-xmas-demo/docs/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pixel-art town square at night with a Christmas tree, carolers and a snowman under the words MERRY CHRISTMAS &amp; A HAPPY NEW YEAR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="docs/icon.png">
+<link rel="apple-touch-icon" href="docs/icon.png">
+<link rel="manifest" href="manifest.json">
 <style>
-  html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; margin: 0; height: 100%; background: #0a0a12; color: #8f8fd8; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; overflow: hidden; }
-  #stage { position: fixed; inset: 0 0 34px 0; display: grid; place-items: center; }
+  html, body { touch-action: none; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100%; margin: 0; height: 100%; background: #0a0a12; color: #8f8fd8; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; overflow: hidden; }
+  /* Fixed to the visible viewport: 100dvh follows the iOS URL bar, and nothing can scroll or rubber-band. */
+  body { position: fixed; inset: 0 0 auto 0; height: 100%; height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+  [hidden] { display: none !important; }
+  #stage { flex: 1; min-width: 0; min-height: 0; display: grid; place-items: center; }
   #tube { position: relative; line-height: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 0 60px rgba(112, 109, 235, .35), 0 0 0 2px #1b1b2b; cursor: pointer; }
   canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
   #crt { position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(to bottom, rgba(0,0,0,0) 50%, rgba(0,0,0,.3) 100%), radial-gradient(ellipse at center, rgba(0,0,0,0) 60%, rgba(0,0,0,.42) 100%); }
   body.nocrt #crt { display: none; }
-  #start { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; background: rgba(46, 44, 155, .55); color: #fff; line-height: 1.6; font-size: clamp(13px, 2.4vw, 24px); letter-spacing: .12em; text-shadow: 2px 2px 0 #000; }
+  #start { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; background: rgba(46, 44, 155, .55); color: #fff; line-height: 1.6; letter-spacing: .12em; text-shadow: 2px 2px 0 #000; }
   #start b { display: block; animation: blink 1s steps(2) infinite; color: #edf171; }
   @keyframes blink { 50% { opacity: 0; } }
-  #bar { position: fixed; left: 0; right: 0; bottom: 0; height: 34px; display: flex; gap: 14px; align-items: center; padding: 0 12px; background: #11111d; border-top: 1px solid #25253d; white-space: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  #bar { flex: none; height: 34px; display: flex; gap: 14px; align-items: center; padding: 0 12px; padding-bottom: env(safe-area-inset-bottom); background: #11111d; border-top: 1px solid #25253d; white-space: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; touch-action: pan-x; }
   #bar::-webkit-scrollbar { display: none; }
-  #ctl { display: flex; gap: 6px; } #ctl button { font: inherit; color: #edf171; background: #1b1b2b; border: 1px solid #35355a; border-radius: 4px; height: 26px; min-width: 34px; padding: 0 8px; cursor: pointer; }
-  #ctl button:active { background: #35355a; }
+  #ctl { display: flex; gap: 6px; } #ctl button { display: grid; place-items: center; color: #edf171; background: #1b1b2b; border: 1px solid #35355a; border-radius: 4px; height: 26px; min-width: 34px; padding: 0; cursor: pointer; touch-action: manipulation; }
+  #ctl button:active { background: #35355a; } #ctl button.off { color: #ff7777; }
+  #ctl svg { width: 14px; height: 14px; fill: currentColor; pointer-events: none; } #ctl .ln { fill: none; stroke: currentColor; stroke-width: 1.8; }
   #bar a { color: #70cec8; text-decoration: none; } #bar a:hover { color: #fff; }
-  #hud { color: #edf171; min-width: 21em; } nav { display: flex; gap: 12px; margin-left: auto; } .keys { color: #6a6a9a; }
+  #hud { color: #edf171; min-width: 21em; } #hs { margin-left: 1.2em; } nav { display: flex; gap: 12px; margin-left: auto; } .keys { color: #6a6a9a; }
   #err { position: fixed; inset: 20px; color: #ff9a9a; white-space: pre-wrap; display: none; z-index: 5; }
-  @media (max-width: 900px) { .keys { display: none; } }
+  @media (max-width: 1500px) { .keys { display: none; } }
+  /* Touch screens and narrow portrait windows: status, big buttons and links stacked under the screen. */
+  @media (pointer: coarse), (orientation: portrait) and (max-width: 1000px) {
+    #bar { height: auto; flex-wrap: wrap; justify-content: center; gap: 6px 14px; padding: 6px 10px 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); overflow: hidden; }
+    #hud { order: -1; flex: 0 0 100%; min-width: 0; text-align: center; } #ht, #hs { display: block; margin: 0; min-height: 1.5em; overflow: hidden; text-overflow: ellipsis; }
+    #ctl { flex: 0 0 100%; justify-content: center; gap: 8px; } #ctl button { flex: 0 1 72px; height: 44px; min-width: 40px; } #ctl svg { width: 20px; height: 20px; }
+    nav { margin: 0; flex-wrap: wrap; justify-content: center; gap: 0 18px; line-height: 30px; } .keys { display: none; }
+  }
+  /* Phones on their side: the bar becomes a column beside the screen, so the screen gets the full height. */
+  @media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+    body { flex-direction: row; }
+    #bar { width: 172px; height: auto; flex-flow: column; justify-content: center; align-items: stretch; gap: 8px; padding: 6px 10px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); border-top: 0; border-left: 1px solid #25253d; overflow: hidden auto; touch-action: pan-y; }
+    #hud { order: -1; flex: none; min-width: 0; text-align: center; } #ht, #hs { display: block; margin: 0; min-height: 1.5em; white-space: normal; }
+    #ctl { flex: none; flex-wrap: wrap; justify-content: center; gap: 6px; } #ctl button { flex: 1 0 30%; height: 42px; min-width: 40px; } #ctl svg { width: 20px; height: 20px; }
+    nav { margin: 0; flex-wrap: wrap; justify-content: center; gap: 0 14px; line-height: 26px; } .keys { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -31,8 +63,8 @@
   <div id="start"><div><span id="ttl">C64 DEMO</span><b id="go">CLICK OR PRESS SPACE TO RUN</b><small id="hint">TURN YOUR SOUND ON</small></div></div></div></div>
 <pre id="err"></pre>
 <div id="bar">
-  <span id="ctl"><button id="prev" aria-label="Previous scene">◀◀</button><button id="pp" aria-label="Pause or play">▮▮</button><button id="next" aria-label="Next scene">▶▶</button><button id="snd" aria-label="Mute">♪</button></span>
-  <span id="hud">LOADING...</span>
+  <span id="ctl"><button id="prev" aria-label="Previous scene"><svg viewBox="0 0 16 16"><path d="M8 3v10L1 8zM15 3v10L8 8z"/></svg></button><button id="pp" aria-label="Play"><svg viewBox="0 0 16 16"><path id="ppi" d="M4 2l10 6-10 6z"/></svg></button><button id="next" aria-label="Next scene"><svg viewBox="0 0 16 16"><path d="M1 3l7 5-7 5zM8 3l7 5-7 5z"/></svg></button><button id="snd" aria-label="Mute" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M1 6h3l4-3v10l-4-3H1z"/><path id="sndi" class="ln" d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.4 6.4 0 0 1 0 9"/></svg></button><button id="fs" aria-label="Fullscreen" hidden><svg viewBox="0 0 16 16"><path class="ln" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button></span>
+  <span id="hud"><span id="ht">LOADING...</span><span id="hs"></span></span>
   <span class="keys">SPACE pause · ←/→ scene · M mute · C crt · F fullscreen</span>
   <nav>
     <a href="?demo=demos/xmas.json">xmas</a><a href="?demo=demos/halloween.json">halloween</a><a href="?demo=demos/newyear.json">new year</a><a href="?demo=demos/valentine.json">valentine</a><a href="?demo=demos/birthday.json">birthday</a><a href="?demo=demos/july4.json">july 4</a>
@@ -44,26 +76,54 @@ import { BW, BH, FPS } from './engine/core.js';
 import { Player } from './engine/player.js';
 
 const q = new URLSearchParams(location.search), url = q.get('demo') || 'demos/xmas.json';
-const $ = (id) => document.getElementById(id), cv = $('cv'), hud = $('hud');
+const $ = (id) => document.getElementById(id), cv = $('cv'), ht = $('ht'), hs = $('hs');
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const player = new Player(cv, {
   onFrame(f, sc, d) {
     if (f % 10) return; const t = (f % d.frames) / FPS, seg = d.music.segs.find((s) => t >= s.t0 && t < s.t1);
-    hud.textContent = `${fmt(t)}/${fmt(d.seconds)}  ${sc.name.toUpperCase()}${seg && seg.id ? '  ♪ ' + seg.title : ''}`;
+    ht.textContent = `${fmt(t)}/${fmt(d.seconds)}  ${sc.name.toUpperCase()}`; hs.textContent = seg && seg.id ? '♪ ' + seg.title : '';
   },
 });
+// Largest size that fits. Snapped to whole device pixels (so every C64 pixel is the same size) when
+// that costs little; a low-density screen always snaps, a phone would rather fill its small screen.
 function fit() {
-  const st = $('stage').getBoundingClientRect(), k = Math.min(st.width / BW, st.height / BH), ki = k >= 2 ? Math.floor(k) : k;
+  const st = $('stage'), dp = devicePixelRatio || 1, k = Math.min(st.clientWidth / BW, st.clientHeight / BH), ks = Math.floor(k * dp) / dp, ki = k * dp >= 2 && (dp === 1 || ks >= k * 0.9) ? ks : k;
+  if (!(k > 0)) return;
   cv.style.width = BW * ki + 'px'; cv.style.height = BH * ki + 'px'; $('crt').style.backgroundSize = `100% ${ki}px, 100% 100%`;
+  $('start').style.fontSize = Math.max(9, Math.min(24, BW * ki / 32)) + 'px';
 }
-addEventListener('resize', fit); fit();
+addEventListener('resize', fit); if (window.ResizeObserver) new ResizeObserver(fit).observe($('stage')); fit();
+
+// Keep the phone awake while the demo runs; the lock drops when the page is hidden, so ui() asks again.
+let wl = null, wlBusy = false;
+const running = () => started && !player.paused;
+async function wake() {
+  const on = running() && !document.hidden; if (!navigator.wakeLock || wlBusy || on === !!wl) return;
+  wlBusy = true; let ok = true;
+  try { if (on) { wl = await navigator.wakeLock.request('screen'); wl.onrelease = () => { wl = null; }; } else { const w = wl; wl = null; await w.release(); } } catch { ok = false; }
+  wlBusy = false; if (ok) wake();
+}
+const ICON = { play: 'M4 2l10 6-10 6z', pause: 'M3 2h4v12H3zM9 2h4v12H9z', on: 'M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.4 6.4 0 0 1 0 9', off: 'M10.5 5.5l5 5m0-5l-5 5' };
+function ui() {
+  const run = running(), m = player.muted;
+  $('ppi').setAttribute('d', run ? ICON.pause : ICON.play); $('pp').setAttribute('aria-label', run ? 'Pause' : 'Play');
+  $('sndi').setAttribute('d', m ? ICON.off : ICON.on); $('snd').classList.toggle('off', m); $('snd').setAttribute('aria-pressed', m); $('snd').setAttribute('aria-label', m ? 'Unmute' : 'Mute');
+  wake();
+}
+// iOS suspends or interrupts the AudioContext (and with it the demo clock) when the page goes to the
+// background, a call comes in or the screen locks. Ask again on return and on the next touch, click or key.
+const kick = () => { const c = player.sid?.ctx; if (running() && c && c.state !== 'running') c.resume().catch(() => {}); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { kick(); ui(); } });
+addEventListener('pageshow', () => { kick(); ui(); });
+try { navigator.audioSession.type = 'playback'; } catch { /* iOS 16.4+: play even with the ring switch on silent */ }
 
 let started = false;
-async function start() { if (started) return; started = true; $('start').style.display = 'none'; player.seek(q.has('t') ? +q.get('t') : 0); player.pause(false); await player.sound(true); if (q.has('mute')) player.mute(true); }
+// Mute before the sound starts: with ?autostart the browser may hold the audio back until the first touch.
+function start() { if (started) return; started = true; $('start').style.display = 'none'; player.seek(q.has('t') ? +q.get('t') : 0); player.pause(false); if (q.has('mute')) player.mute(true); ui(); player.sound(true); }
 try {
   const res = await fetch(url); if (!res.ok) throw new Error(`cannot load ${url} (${res.status})`);
   const demo = player.load(await res.json()); player.pause(true);
-  document.title = demo.title + ' — C64 demo'; $('ttl').textContent = demo.title; hud.textContent = 'READY.';
+  document.title = demo.title + ' — C64 demo'; $('ttl').textContent = demo.title; ht.textContent = 'READY.';
 } catch (e) { $('err').style.display = 'block'; $('err').textContent = String(e.message || e); }
 
 addEventListener('error', (e) => { $('err').style.display = 'block'; $('err').textContent += (e.message || e) + '\n'; });
@@ -72,26 +132,35 @@ if (q.has('autostart')) start();
 // Touch and pen: a tap anywhere on the stage changes scene (left third = back, the rest = next).
 // Mouse: a click on the screen pauses, as before. Click only fires for taps, never for swipes.
 let ptr = 'mouse';
-addEventListener('pointerdown', (e) => { ptr = e.pointerType || 'mouse'; }, true);
+addEventListener('pointerdown', (e) => { ptr = e.pointerType || 'mouse'; kick(); }, true); addEventListener('touchend', kick, true);   // a touch only unlocks audio when it ends
 if (matchMedia('(pointer: coarse)').matches) { $('go').textContent = 'TAP TO RUN'; $('hint').innerHTML = 'TAP RIGHT: NEXT SCENE · TAP LEFT: BACK<br>TURN YOUR SOUND ON'; }
 $('stage').addEventListener('click', (e) => {
   if (!started) return void start();
   if (ptr === 'mouse') { if (e.target.closest('#tube')) player.pause(); return; }
-  player.seekScene(e.clientX < innerWidth / 3 ? -1 : 1);
+  const r = $('stage').getBoundingClientRect(); player.seekScene(e.clientX < r.left + r.width / 3 ? -1 : 1);
 });
+// No pinch or double-tap zoom and no rubber-banding (older iOS ignores touch-action and user-scalable).
+addEventListener('gesturestart', (e) => e.preventDefault());
+addEventListener('touchmove', (e) => { if (!e.target.closest('#bar')) e.preventDefault(); }, { passive: false });
+const de = document.documentElement, isFs = () => document.fullscreenElement || document.webkitFullscreenElement;
+function fullscreen() { try { if (isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else (de.requestFullscreen || de.webkitRequestFullscreen).call(de)?.catch?.(() => {}); } catch { /* no Fullscreen API (iPhone) */ } }
+$('fs').hidden = !(document.fullscreenEnabled || document.webkitFullscreenEnabled);
 const btn = (id, fn) => $(id).addEventListener('click', () => { if (!started) start(); else fn(); });
 btn('prev', () => player.seekScene(-1)); btn('next', () => player.seekScene(1));
-btn('pp', () => player.pause()); btn('snd', () => player.mute(!player.muted));
+btn('pp', () => player.pause()); btn('snd', () => player.mute(!player.muted)); $('fs').addEventListener('click', fullscreen);
 addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (!started) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); start(); } return; }
+  kick();
   if (e.key === ' ') { e.preventDefault(); player.pause(); }
   else if (e.key === 'ArrowRight') player.seekScene(1);
   else if (e.key === 'ArrowLeft') player.seekScene(-1);
   else if (e.key === 'm' || e.key === 'M') player.mute(!player.muted);
   else if (e.key === 'c' || e.key === 'C') document.body.classList.toggle('nocrt');
-  else if (e.key === 'f' || e.key === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); }
+  else if (e.key === 'f' || e.key === 'F') fullscreen();
 });
+addEventListener('keyup', (e) => { if (e.key === ' ') e.preventDefault(); });   // space must not also "click" a focused button
+addEventListener('click', () => { kick(); ui(); }); addEventListener('keydown', ui);  // after the handlers above: show the new state
 </script>
 </body>
 </html>
